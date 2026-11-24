@@ -1,0 +1,13 @@
+---
+/** A small picture in pixels: rows of text, `#` is drawn in the ink and `o` in the second colour. */
+interface Props {
+  rows: string[];
+}
+const { rows } = Astro.props;
+const width = Math.max(...rows.map((row) => row.length));
+const dots = rows.flatMap((row, y) => [...row].map((c, x) => ({ c, x, y })).filter(({ c }) => c !== "."));
+---
+
+<svg viewBox={`0 0 ${width} ${rows.length}`} class="pixel" aria-hidden="true" shape-rendering="crispEdges">
+  {dots.map(({ c, x, y }) => <rect x={x} y={y} width="1.02" height="1.02" fill={c === "o" ? "var(--pixel-2, currentColor)" : "currentColor"} />)}
+</svg>

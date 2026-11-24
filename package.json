@@ -1,0 +1,18 @@
+{
+  "name": "brimsites-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "brimsites.com — the Brimsites hosting website, built with Brim.js.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "brim start",
+    "brim": "brim"
+  },
+  "dependencies": {
+    "astro": "^7.4.11",
+    "brimjs": "npm:@brimsites/brimjs@^0.1.79"
+  }
+}

@@ -1,0 +1,32 @@
+---
+import { Text } from "brimjs/components";
+import MrBrim from "../components/MrBrim.astro";
+import Site from "../layouts/Site.astro";
+---
+
+<Site title="Page not found">
+  <section class="section nf">
+    <div class="container center">
+      <MrBrim pose="searching" size={130} class="nf__brim" />
+      <Text nodeId="nf-title" as="h1" class="nf__title">This page isn't deployed</Text>
+      <Text nodeId="nf-text" class="lede">The address may have moved. Let's get you back.</Text>
+      <a class="btn btn--primary" href="/">Back to the home page</a>
+    </div>
+  </section>
+</Site>
+
+<style>
+  .nf {
+    min-height: 60vh;
+    display: grid;
+    align-items: center;
+  }
+
+  .nf :global(.nf__brim) {
+    margin: 0 auto 1rem;
+  }
+
+  .nf__title {
+    font-size: clamp(2.75rem, 7vw, 6.5rem);
+  }
+</style>

@@ -1,0 +1,179 @@
+---
+import { Text } from "brimjs/components";
+
+/** Connecting a domain, either way, with the records each one means. */
+const keep = [
+  ["CNAME", "www", "the address the dashboard shows"],
+  ["ALIAS", "@", "the same address, or your host's flattening"],
+  ["TXT", "a name you are given", "proof that the domain is yours"],
+];
+const move = [
+  ["CNAME", "www", "your site, set for you"],
+  ["ALIAS", "@", "your site, set for you"],
+  ["MX", "@", "your mail provider, copied"],
+  ["TXT", "@", "SPF, copied"],
+  ["TXT", "selector._domainkey", "DKIM, copied"],
+];
+---
+
+<section class="section dom" id="domains">
+  <div class="container">
+    <div class="section-head">
+      <Text nodeId="dom-title" as="h2">Your domain. Your mail stays put.</Text>
+      <Text nodeId="dom-lede" class="lede">
+        Bring the domain you own. Leave its DNS where it is, or move it here with its records copied first. HTTPS is
+        included either way.
+      </Text>
+    </div>
+
+    <div class="dom__card" data-dom>
+      <div class="dom__top">
+        <p class="dom__name">yourstudio.com</p>
+        <div class="dom__tabs" role="tablist" aria-label="Where the DNS lives">
+          <button type="button" role="tab" id="dom-tab-keep" aria-controls="dom-keep" aria-selected="true">Keep my DNS</button>
+          <button type="button" role="tab" id="dom-tab-move" aria-controls="dom-move" aria-selected="false" tabindex="-1">Move it here</button>
+        </div>
+      </div>
+      {[
+        { key: "keep", rows: keep, note: "You add these once, at your DNS host. The dashboard checks them, gets the certificate and starts serving the site." },
+        { key: "move", rows: move, note: "Your records are found and copied before you change the nameservers. Look the list over: a name nobody can guess has to be added by hand." },
+      ].map((way) => (
+        <div role="tabpanel" id={`dom-${way.key}`} aria-labelledby={`dom-tab-${way.key}`} hidden={way.key === "move"}>
+          <table>
+            <thead><tr><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Points to</th></tr></thead>
+            <tbody>
+              {way.rows.map(([type, name, value]) => (
+                <tr class:list={[value.includes("copied") && "is-mail"]}><td>{type}</td><td>{name}</td><td>{value}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <Text nodeId={`dom-${way.key}-note`} class="dom__note">{way.note}</Text>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-dom]")) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement) => {
+      for (const other of tabs) {
+        const on = other === tab;
+        other.setAttribute("aria-selected", String(on));
+        other.tabIndex = on ? 0 : -1;
+        root.querySelector<HTMLElement>(`#${other.getAttribute("aria-controls")}`)!.hidden = !on;
+      }
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        const next = tabs[(i + 1) % tabs.length];
+        next.focus();
+        select(next);
+      });
+    });
+  }
+</script>
+
+<style>
+  .dom__card {
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    border-radius: var(--radius);
+    background: var(--hot-gradient);
+    color: #fff;
+  }
+
+  .dom__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1.5rem;
+    margin-bottom: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .dom__name {
+    margin: 0;
+    font: 500 clamp(2.2rem, 7vw, 6rem) / 0.95 var(--display);
+    letter-spacing: -0.045em;
+  }
+
+  .dom__tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    border-radius: 0.6rem;
+  }
+
+  .dom__tabs button {
+    padding: 0.6rem 1rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: none;
+    color: #fff;
+    font: 600 1rem var(--font);
+    cursor: pointer;
+  }
+
+  .dom__tabs button[aria-selected="true"] {
+    background: #fff;
+    color: var(--ink);
+  }
+
+  [role="tabpanel"] {
+    min-height: 22rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.1rem;
+  }
+
+  th,
+  td {
+    padding: 0.8rem 1rem 0.8rem 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.35);
+    font-weight: 500;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  td:first-child {
+    width: 8rem;
+    font-weight: 600;
+  }
+
+  td:nth-child(2) {
+    width: 32%;
+    overflow-wrap: anywhere;
+  }
+
+  .is-mail td:last-child::before {
+    content: "";
+    display: inline-block;
+    width: 0.75rem;
+    aspect-ratio: 1;
+    margin-right: 0.6rem;
+    background: #fff;
+  }
+
+  .dom :global(.dom__note) {
+    max-width: 44rem;
+    margin: 1.5rem 0 0;
+    font-weight: 500;
+  }
+
+  @media (max-width: 620px) {
+    table {
+      font-size: 0.95rem;
+    }
+
+    td:first-child {
+      width: 4.5rem;
+    }
+  }
+</style>

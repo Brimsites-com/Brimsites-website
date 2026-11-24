@@ -1,0 +1,73 @@
+---
+/**
+ * Mr Brim, the Brimsites mascot, from the dashboard's sprite sheets: four frames played slowly, with a gentle float.
+ * Still for visitors who ask for less motion.
+ */
+interface Props {
+  pose: "waving" | "letter" | "celebrating" | "searching";
+  size?: number;
+  class?: string;
+}
+const LABELS = {
+  waving: "Mr Brim waving hello",
+  letter: "Mr Brim holding a letter",
+  celebrating: "Mr Brim celebrating",
+  searching: "Mr Brim looking through a magnifier",
+};
+const { pose, size = 120, class: className } = Astro.props;
+---
+
+<div class:list={["mr-brim", className]} style={`--mr-brim-size:${size}px`} role="img" aria-label={LABELS[pose]}>
+  <div class="mr-brim__sprite" style={`background-image:url("/images/mr-brim/${pose}.webp")`}></div>
+</div>
+
+<style>
+  .mr-brim {
+    width: var(--mr-brim-size);
+    aspect-ratio: 1;
+    flex: none;
+    animation: mr-brim-float 4.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .mr-brim__sprite {
+    width: 100%;
+    height: 100%;
+    background-size: 400% 100%;
+    background-repeat: no-repeat;
+    animation: mr-brim-frames 3.2s steps(1) infinite;
+  }
+
+  @keyframes mr-brim-frames {
+    0%,
+    100% {
+      background-position-x: 0%;
+    }
+    25% {
+      background-position-x: 33.3333%;
+    }
+    50% {
+      background-position-x: 66.6667%;
+    }
+    75% {
+      background-position-x: 100%;
+    }
+  }
+
+  @keyframes mr-brim-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mr-brim,
+    .mr-brim__sprite {
+      animation: none;
+    }
+  }
+</style>

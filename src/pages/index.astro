@@ -1,0 +1,49 @@
+---
+import { Link, Text } from "brimjs/components";
+import Compare from "../components/Compare.astro";
+import Cta from "../components/Cta.astro";
+import Domains from "../components/Domains.astro";
+import Fast from "../components/Fast.astro";
+import Handoff from "../components/Handoff.astro";
+import Hero from "../components/Hero.astro";
+import Inside from "../components/Inside.astro";
+import PlanPicker from "../components/PlanPicker.astro";
+import Plans from "../components/Plans.astro";
+import Questions from "../components/Questions.astro";
+import Ready from "../components/Ready.astro";
+import Ship from "../components/Ship.astro";
+import TryEdit from "../components/TryEdit.astro";
+import Site from "../layouts/Site.astro";
+---
+
+<Site
+  title="Hosting made for Brim.js"
+  description="Brimsites hosts Brim.js sites: each in its own container, with its own database, behind a CDN. Connect a repository or drop a folder; the owner edits on the page. Free to start, paid from €9 per site."
+>
+  <Hero />
+  <Inside />
+  <Fast />
+  <Ready />
+  <Domains />
+  <Ship />
+  <section class="section" id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <Text nodeId="price-title" as="h2">What will it cost? Move the slider.</Text>
+        <div>
+          <Text nodeId="price-lede" class="lede">
+            You pay for sites, not for people. Every plan has the editor, forms, the MCP and HTTPS.
+          </Text>
+          <Link nodeId="price-link" href="/pricing" class="text-link">Compare every plan</Link>
+        </div>
+      </div>
+      <PlanPicker />
+      <Plans />
+    </div>
+  </section>
+  <Questions />
+  <Handoff />
+  <Compare />
+  <Cta />
+  <TryEdit />
+</Site>

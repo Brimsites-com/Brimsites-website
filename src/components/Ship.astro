@@ -1,0 +1,322 @@
+---
+import { Text } from "brimjs/components";
+
+/** A deploy, played: a good commit, or one whose build breaks. The old server keeps answering until the new one does. */
+const ways = [
+  ["GitHub", "Link a repository, private ones too. Every push to the branch you chose is deployed, and you can deploy any commit by hand."],
+  ["A folder or a .zip", "Drop the project in the dashboard, up to 150 MB zipped. It is built for you."],
+  ["The command line", "brimsites deploy --wait, from your computer, from CI or from an agent. Every command answers --json."],
+];
+---
+
+<section class="section ship" data-tone="dark" id="deploys">
+  <div class="container">
+    <div class="section-head">
+      <Text nodeId="ship-title" as="h2">Nobody notices a deploy. Not even a bad one.</Text>
+      <Text nodeId="ship-lede" class="lede">
+        The new server starts beside the old one and takes over once it answers. If the build fails, visitors stay
+        where they were and you get an email.
+      </Text>
+    </div>
+
+    <div class="ship__stage" data-ship data-state="idle">
+      <div class="ship__view" aria-hidden="true">
+        <div class="ship__visitors"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="ship__count"><span><b data-served>0</b> visits answered</span><span><b>0</b> turned away</span></p>
+        <div class="box box--old"><b>Running now</b><span data-old>4f2c1a0</span></div>
+        <div class="box box--new"><b data-new-state>Waiting for a push</b><span data-new>&nbsp;</span></div>
+      </div>
+      <div class="ship__side">
+        <div class="ship__buttons">
+          <button type="button" data-push="good">Push a good commit</button>
+          <button type="button" data-push="bad">Push a broken one</button>
+        </div>
+        <ol class="ship__log" data-log aria-live="polite">
+          <li>4f2c1a0 is live</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="ship__ways">
+      {ways.map(([name, text], i) => (
+        <div>
+          <Text nodeId={`ship-way-${i + 1}-name`} as="h3">{name}</Text>
+          <Text nodeId={`ship-way-${i + 1}-text`}>{text}</Text>
+        </div>
+      ))}
+      <div>
+        <Text nodeId="ship-way-4-name" as="h3">Back again</Text>
+        <Text nodeId="ship-way-4-text">Roll back to an earlier deploy from the dashboard or the CLI. It brings the code back; the content stays as the owner left it.</Text>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-ship]")) {
+    const log = root.querySelector<HTMLElement>("[data-log]")!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-push]")];
+    const oldName = root.querySelector<HTMLElement>("[data-old]")!;
+    const newName = root.querySelector<HTMLElement>("[data-new]")!;
+    const newState = root.querySelector<HTMLElement>("[data-new-state]")!;
+    // Every pixel that reaches a server is a visit that was answered, deploy or not.
+    const served = root.querySelector<HTMLElement>("[data-served]")!;
+    let count = 0;
+    for (const visitor of root.querySelectorAll(".ship__visitors i"))
+      visitor.addEventListener("animationiteration", () => (served.textContent = String(++count)));
+    new IntersectionObserver(([entry]) => root.classList.toggle("is-off", !entry.isIntersecting)).observe(root);
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    const say = (text: string, kind = "") => {
+      const line = document.createElement("li");
+      line.textContent = text;
+      line.className = kind;
+      log.append(line);
+      while (log.children.length > 6) log.firstElementChild!.remove();
+    };
+    const commit = () => Math.random().toString(16).slice(2, 9).padEnd(7, "0");
+    for (const button of buttons)
+      button.addEventListener("click", async () => {
+        for (const b of buttons) b.disabled = true;
+        const bad = button.dataset.push === "bad";
+        const id = commit();
+        log.replaceChildren();
+        newName.textContent = id;
+        root.dataset.state = "build";
+        newState.textContent = "Building";
+        say(`${id} pushed to main`);
+        await wait(900);
+        say("Building…");
+        await wait(1300);
+        if (bad) {
+          root.dataset.state = "failed";
+          newState.textContent = "Build failed";
+          say("The build failed. The log says why.", "bad");
+          await wait(800);
+          say(`${oldName.textContent} is still live. The owner got an email.`);
+        } else {
+          root.dataset.state = "start";
+          newState.textContent = "Starting";
+          say("Starting the new server beside the old one");
+          await wait(1200);
+          root.dataset.state = "switch";
+          newState.textContent = "Running now";
+          say("It answers. Visitors are sent to it", "good");
+          await wait(1500);
+          say(`${id} is live`, "good");
+          oldName.textContent = id;
+          root.dataset.state = "idle";
+          newState.textContent = "Waiting for a push";
+          newName.textContent = " ";
+        }
+        for (const b of buttons) b.disabled = false;
+      });
+  }
+</script>
+
+<style>
+  .ship__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .ship__view {
+    position: relative;
+    height: clamp(19rem, 34vw, 29rem);
+    overflow: hidden;
+    background: var(--night-2);
+  }
+
+  .is-off .ship__visitors i {
+    animation-play-state: paused;
+  }
+
+  .ship__count {
+    position: absolute;
+    left: clamp(1rem, 3vw, 2rem);
+    bottom: clamp(0.9rem, 2.4vw, 1.6rem);
+    z-index: 1;
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    color: var(--night-ink-2);
+  }
+
+  .ship__count b {
+    color: #fff;
+    font: 500 clamp(1.4rem, 2.8vw, 2.3rem) / 1 var(--display);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .box {
+    position: absolute;
+    right: 6%;
+    display: grid;
+    align-content: center;
+    gap: 0.25rem;
+    width: 48%;
+    height: 34%;
+    padding: 0 clamp(1rem, 3vw, 2rem);
+    background: #2c2c31;
+    color: var(--night-ink-2);
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease;
+  }
+
+  .box b {
+    font: 500 clamp(1.05rem, 2vw, 1.6rem) / 1.1 var(--display);
+    letter-spacing: -0.02em;
+  }
+
+  .box span {
+    font: 400 0.95rem var(--mono);
+  }
+
+  .box--old {
+    top: 10%;
+    background: var(--hot);
+    color: #fff;
+  }
+
+  .box--new {
+    bottom: 10%;
+  }
+
+  [data-state="build"] .box--new {
+    background: repeating-linear-gradient(90deg, #3a3a41 0 22px, #2c2c31 22px 44px);
+    color: #fff;
+    animation: building 0.9s linear infinite;
+  }
+
+  [data-state="start"] .box--new {
+    background: #4a4a52;
+    color: #fff;
+  }
+
+  [data-state="failed"] .box--new {
+    background: #fff;
+    color: #b3141f;
+  }
+
+  [data-state="switch"] .box--new {
+    background: var(--hot);
+    color: #fff;
+  }
+
+  [data-state="switch"] .box--old {
+    background: #2c2c31;
+    color: var(--night-ink-2);
+  }
+
+  /* Visitors, one pixel each, on their way to whichever server answers. */
+  .ship__visitors i {
+    position: absolute;
+    left: -5%;
+    top: 22%;
+    width: clamp(0.8rem, 1.6vw, 1.2rem);
+    aspect-ratio: 1;
+    background: var(--brand-gold);
+    transition: top 0.7s cubic-bezier(0.5, 0, 0.2, 1);
+    animation: visit 2.6s linear infinite;
+  }
+
+  .ship__visitors i:nth-child(2) { animation-delay: -0.45s; margin-top: 1.4rem; background: #fff; }
+  .ship__visitors i:nth-child(3) { animation-delay: -0.9s; margin-top: -0.9rem; }
+  .ship__visitors i:nth-child(4) { animation-delay: -1.35s; margin-top: 0.6rem; background: var(--brand-orange); }
+  .ship__visitors i:nth-child(5) { animation-delay: -1.8s; margin-top: -0.3rem; background: #fff; }
+  .ship__visitors i:nth-child(6) { animation-delay: -2.25s; margin-top: 1.1rem; }
+
+  [data-state="switch"] .ship__visitors i {
+    top: 64%;
+  }
+
+  @keyframes visit {
+    to {
+      left: 46%;
+    }
+  }
+
+  @keyframes building {
+    to {
+      background-position-x: 44px;
+    }
+  }
+
+  .ship__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .ship__buttons button {
+    min-height: 3rem;
+    padding: 0 1.2rem;
+    border: 1px solid var(--line-2);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: #fff;
+    font: 500 1rem var(--font);
+    cursor: pointer;
+  }
+
+  .ship__buttons button:first-child {
+    border-color: transparent;
+    background: var(--hot-gradient);
+  }
+
+  .ship__buttons button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .ship__log {
+    display: grid;
+    gap: 0.6rem;
+    min-height: 11rem;
+    margin: 0;
+    padding: 0;
+    align-content: start;
+    list-style: none;
+    font-size: 1.1rem;
+    color: var(--ink-2);
+  }
+
+  .ship__log :global(.good) {
+    color: #fff;
+  }
+
+  .ship__log :global(.bad) {
+    color: var(--brand-gold);
+  }
+
+  .ship__ways {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem clamp(1.5rem, 3vw, 3rem);
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+
+  .ship__ways :global(p) {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 960px) {
+    .ship__stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ship__ways {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .ship__ways {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

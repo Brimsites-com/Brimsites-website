@@ -1,0 +1,171 @@
+---
+import type { FooterValue } from "brimjs";
+import { Footer, Setting, Text } from "brimjs/components";
+import { getSiteSettings } from "brimjs/content";
+import { siteSettings } from "../site-settings.ts";
+import Wordmark from "./Wordmark.astro";
+
+const { email, dashboard, github, brimjs } = await getSiteSettings(siteSettings);
+const groups = [
+  {
+    title: "Hosting",
+    items: [
+      { label: "What you get", href: "/#inside" },
+      { label: "Deploys", href: "/#deploys" },
+      { label: "Domains", href: "/#domains" },
+      { label: "Questions", href: "/#questions" },
+      { label: "Pricing", href: "/pricing" },
+    ],
+  },
+  {
+    title: "Brim.js",
+    items: [
+      { label: "The framework", href: brimjs },
+      { label: "Docs", href: `${brimjs}/docs` },
+      { label: "GitHub", href: github },
+      { label: "Dashboard", href: dashboard },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    items: [
+      { label: "Terms", href: "https://dashboard.brimsites.com/terms" },
+      { label: "Privacy", href: "https://dashboard.brimsites.com/privacy" },
+      { label: "Refunds", href: "https://dashboard.brimsites.com/refunds" },
+      { label: "Subprocessors", href: "https://dashboard.brimsites.com/subprocessors" },
+    ],
+  },
+];
+---
+
+<footer class="footer" data-tone="dark">
+  <div class="container footer__main">
+    <div class="footer__brand">
+      <a href="/" class="footer__logo" aria-label="Brimsites home"><Wordmark /></a>
+      <Text nodeId="footer-words" scope="site" class="footer__blurb">
+        Hosting made for Brim.js, by the team that makes Brim.js.
+      </Text>
+      {email && (
+        <a class="footer__mail" href={`mailto:${email}`}>
+          <Setting name="email" />
+        </a>
+      )}
+    </div>
+    <Footer nodeId="footer" groups={groups} class="footer__columns" as="div">
+      {({ groups }: FooterValue) =>
+        groups.map((group) => (
+          <div class="footer__column">
+            {group.title && <h4>{group.title}</h4>}
+            {group.items.map((item) => (
+              <a href={item.href}>{item.label}</a>
+            ))}
+          </div>
+        ))}
+    </Footer>
+  </div>
+  <div class="container footer__legal">
+    <Text nodeId="footer-legal" scope="site">
+      © 2026 LUNA DIGITAL SOLUTIONS S.R.L. · CUI 55860444 · J2026063154003 · Tunari, Ilfov, Romania
+    </Text>
+    <button type="button" class="footer__cookies" data-cookie-settings hidden>Cookie settings</button>
+  </div>
+</footer>
+
+<style>
+  .footer__cookies {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .footer__cookies[hidden] {
+    display: none;
+  }
+
+  .footer {
+    padding-block: clamp(3.5rem, 8vw, 5.5rem) 2rem;
+    font-size: 0.95rem;
+  }
+
+  .footer__main {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .footer__logo {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .footer__blurb {
+    margin: 1rem 0 1.25rem;
+    color: var(--ink-2);
+  }
+
+  .footer__mail {
+    color: var(--ink);
+  }
+
+  .footer :global(.footer__columns) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .footer__column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .footer__column h4 {
+    margin: 0 0 0.3rem;
+    font-family: var(--font);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+
+  .footer__column a {
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .footer__column a:hover {
+    color: var(--ink);
+  }
+
+  .footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+
+  .footer__legal :global(p) {
+    margin: 0;
+  }
+
+  @media (max-width: 760px) {
+    .footer__main {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .footer :global(.footer__columns) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,300 @@
+---
+import { Link, Text } from "brimjs/components";
+import { questions } from "../data/questions.ts";
+
+/** Every hosting question in one place, with a search over questions and answers. Works as a plain list without script. */
+interface Props {
+  /** The groups to show, all of them when left out. */
+  only?: string[];
+  title?: string;
+  nodeId?: string;
+}
+const { only, title = "Ask anything about the hosting.", nodeId = "questions" } = Astro.props;
+const groups = only ? questions.filter((group) => only.includes(group.key)) : questions;
+const total = groups.reduce((sum, group) => sum + group.items.length, 0);
+---
+
+<section class="section ask" id="questions">
+  <div class="container">
+    <div class="section-head">
+      <Text nodeId={`${nodeId}-title`} as="h2">{title}</Text>
+      <div>
+        <Text nodeId={`${nodeId}-lede`} class="lede">
+          Plain answers, the limits included. If yours is missing, write to us and a person answers.
+        </Text>
+        <Link nodeId={`${nodeId}-contact`} href="/contact" class="text-link">Ask a person</Link>
+      </div>
+    </div>
+
+    <div class="ask__box" data-ask>
+      <div class="ask__search" hidden data-search>
+        <label class="sr-only" for={`${nodeId}-search`}>Search the questions</label>
+        <input id={`${nodeId}-search`} type="search" placeholder="backup, domain, cancel, GDPR…" autocomplete="off" />
+        <p aria-live="polite" data-count>{total} answers</p>
+      </div>
+
+      <div class="ask__body">
+        <nav class="ask__nav" aria-label="Kinds of questions">
+          {groups.map((group) => (
+            <a href={`#q-${group.key}`} data-kind={group.key}>{group.title}<span>{group.items.length}</span></a>
+          ))}
+        </nav>
+        <div>
+          {groups.map((group) => (
+            <div class="ask__group" id={`q-${group.key}`} data-group={group.key}>
+              <h3>{group.title}</h3>
+              {group.items.map((item) => (
+                <details data-question data-words={`${item.k} ${group.title}`}>
+                  <summary><Text nodeId={`q-${item.id}`} scope="site" as="span">{item.q}</Text></summary>
+                  <Text nodeId={`q-${item.id}-answer`} scope="site">{item.a}</Text>
+                </details>
+              ))}
+            </div>
+          ))}
+          <p class="ask__none" data-none hidden>Nothing about that yet. <a class="text-link" href="/contact">Ask a person</a> and we will answer, and add it here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-ask]")) {
+    const search = root.querySelector<HTMLElement>("[data-search]")!;
+    const input = search.querySelector("input")!;
+    const count = search.querySelector<HTMLElement>("[data-count]")!;
+    const none = root.querySelector<HTMLElement>("[data-none]")!;
+    const all = [...root.querySelectorAll<HTMLDetailsElement>("[data-question]")];
+    const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+    const texts = new Map(all.map((item) => [item, plain(`${item.textContent} ${item.dataset.words}`)]));
+    search.hidden = false;
+
+    // One kind at a time, all of them while something is searched. Without script the whole list shows.
+    const kinds = [...root.querySelectorAll<HTMLAnchorElement>("[data-kind]")];
+    const groups = [...root.querySelectorAll<HTMLElement>("[data-group]")];
+    let kind = groups[0].dataset.group!;
+    const choose = (key: string) => {
+      kind = key;
+      for (const link of kinds) link.toggleAttribute("data-on", link.dataset.kind === key);
+      for (const group of groups) group.hidden = group.dataset.group !== key;
+    };
+    for (const link of kinds)
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        input.value = "";
+        input.dispatchEvent(new Event("input"));
+        choose(link.dataset.kind!);
+        link.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+      });
+    choose(kind);
+
+    input.addEventListener("input", () => {
+      const words = plain(input.value).split(/\s+/).filter(Boolean);
+      let found = 0;
+      for (const item of all) {
+        const match = words.every((word) => texts.get(item)!.includes(word));
+        item.hidden = !match;
+        if (match) found++;
+      }
+      // The first answers open by themselves while something is searched.
+      let opened = 0;
+      for (const item of all) item.open = words.length > 0 && !item.hidden && opened++ < 3;
+      if (words.length === 0) choose(kind);
+      else {
+        for (const link of kinds) link.removeAttribute("data-on");
+        for (const group of groups) group.hidden = !group.querySelector("[data-question]:not([hidden])");
+      }
+      none.hidden = found > 0;
+      count.textContent = `${found} ${found === 1 ? "answer" : "answers"}`;
+    });
+  }
+</script>
+
+<style>
+  .ask {
+    background: var(--bg-2);
+  }
+
+  .ask__search {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+    border-bottom: 3px solid var(--ink);
+  }
+
+  .ask__search input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--ink);
+    font: 500 clamp(1.6rem, 4.2vw, 3.4rem) / 1.2 var(--display);
+    letter-spacing: -0.03em;
+  }
+
+  .ask__search:focus-within {
+    border-color: var(--hot);
+  }
+
+  .ask__search input::placeholder {
+    color: #a5a5ad;
+  }
+
+  .ask__search input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .ask__search p {
+    margin: 0;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ask__body {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+  }
+
+  .ask__nav {
+    position: sticky;
+    top: 6rem;
+    display: grid;
+    align-self: start;
+  }
+
+  .ask__nav a {
+    display: flex;
+    padding: 0.5rem 0;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .ask__nav a:hover {
+    color: var(--accent);
+  }
+
+  .ask__nav a[data-on] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .ask__nav a::before {
+    content: "";
+    align-self: center;
+    flex: none;
+    width: 0;
+    height: 0.75rem;
+    background: var(--hot);
+    transition:
+      width 0.15s ease,
+      margin 0.15s ease;
+  }
+
+  .ask__nav a[data-on]::before {
+    width: 0.75rem;
+    margin-right: 0.6rem;
+  }
+
+  .ask__nav span {
+    margin-left: auto;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ask__group {
+    min-height: 24rem;
+    margin-bottom: 1rem;
+    scroll-margin-top: 6rem;
+  }
+
+  .ask__group h3 {
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+  }
+
+  details {
+    border-top: 1px solid var(--line-2);
+  }
+
+  details:last-child {
+    border-bottom: 1px solid var(--line-2);
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.05rem 0;
+    font-size: 1.15rem;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* A loose pixel that drops into place when its answer opens. */
+  summary::after {
+    content: "";
+    flex: none;
+    width: 0.85rem;
+    aspect-ratio: 1;
+    background: var(--line-2);
+    transition: background-color 0.15s ease;
+  }
+
+  summary:hover::after {
+    background: var(--brand-gold);
+  }
+
+  details[open] summary::after {
+    background: var(--hot);
+  }
+
+  details :global(p) {
+    max-width: 44rem;
+    margin: 0;
+    padding-bottom: 1.4rem;
+    color: var(--ink-2);
+  }
+
+  .ask__none {
+    font-size: 1.15rem;
+  }
+
+  @media (max-width: 860px) {
+    .ask__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ask__nav {
+      position: static;
+      display: flex;
+      gap: 1.25rem;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .ask__nav a {
+      flex: none;
+    }
+
+    .ask__nav span {
+      display: none;
+    }
+
+    .ask__search p {
+      font-size: 0.9rem;
+    }
+  }
+</style>

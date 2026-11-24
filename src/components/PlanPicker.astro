@@ -1,0 +1,173 @@
+---
+import { Link, Text } from "brimjs/components";
+import { getSiteSettings } from "brimjs/content";
+import { siteSettings } from "../site-settings.ts";
+
+/** How many visits a month: the plan that fits. The numbers follow src/data/plans.ts. */
+const { dashboard } = await getSiteSettings(siteSettings);
+---
+
+<div class="pick" data-pick hidden>
+  <div class="pick__ask">
+    <label for="pick-visits">Visits a month</label>
+    <output class="pick__visits" for="pick-visits" data-visits>20,000</output>
+    <input id="pick-visits" type="range" min="0" max="100" value="38" />
+    <div class="pick__checks">
+      <label><input type="checkbox" data-live checked /> It is live, on its own domain</label>
+      <label><input type="checkbox" data-two /> The server in two regions</label>
+      <label><input type="checkbox" data-year /> Pay for the year, get two months free</label>
+    </div>
+  </div>
+  <div class="pick__answer" aria-live="polite">
+    <p class="pick__plan" data-plan>Personal</p>
+    <p class="pick__price"><b data-price>€9</b> <span data-per>a month</span></p>
+    <p class="pick__why" data-why></p>
+    <Link nodeId="pick-start" scope="site" href={dashboard} class="btn pick__go">Start for free</Link>
+  </div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-pick]")) {
+    root.hidden = false;
+    const one = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const range = one<HTMLInputElement>('input[type="range"]');
+    const plans = [
+      { name: "Personal", price: 9, upTo: 50_000, why: "Always on, about 50,000 visits a month and 1 GB of video." },
+      { name: "Growth", price: 19, upTo: 250_000, why: "About 250,000 visits a month, 1 GB of memory and 10 GB of video." },
+      { name: "Business", price: 49, upTo: 1_000_000, why: "About a million visits a month, two regions and 50 GB of video." },
+    ];
+    const update = () => {
+      // Slow at the small end, where most sites are.
+      const raw = Number(range.value) === 0 ? 0 : Math.round(500 * 10 ** (Number(range.value) / 24.6));
+      const step = raw < 10_000 ? 500 : raw < 100_000 ? 5_000 : 25_000;
+      const visits = Math.round(raw / step) * step;
+      const live = one<HTMLInputElement>("[data-live]").checked;
+      const two = one<HTMLInputElement>("[data-two]").checked;
+      const year = one<HTMLInputElement>("[data-year]").checked;
+      const huge = visits > 1_000_000;
+      one("[data-visits]").textContent = huge ? "Over a million" : visits.toLocaleString("en");
+      range.setAttribute("aria-valuetext", one("[data-visits]").textContent!);
+      range.style.setProperty("--at", `${range.value}%`);
+      const plan = !live && !two
+        ? { name: "Free", price: 0, why: "For building and trying out. It sleeps when nobody edits it." }
+        : (two ? plans[2] : (plans.find((p) => visits <= p.upTo) ?? plans[2]));
+      one("[data-plan]").textContent = plan.name;
+      one("[data-price]").textContent = `€${year ? plan.price * 10 : plan.price}`;
+      one("[data-per]").textContent = year ? "a year, for one site" : "a month, for one site";
+      for (const card of document.querySelectorAll<HTMLElement>("[data-plan-card]"))
+        card.classList.toggle("is-picked", card.dataset.planCard === plan.name);
+      one("[data-why]").textContent = huge && plan.price ? "Past a million visits, write to us: we will look at the site together." : plan.why;
+    };
+    root.addEventListener("input", update);
+    update();
+  }
+</script>
+
+<style>
+  .pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+
+  .pick__ask,
+  .pick__answer {
+    padding: clamp(1.5rem, 4vw, 3.25rem);
+  }
+
+  .pick__answer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background: var(--hot-gradient);
+    color: #fff;
+  }
+
+  .pick__visits {
+    display: block;
+    font: 500 clamp(2.6rem, 6vw, 5rem) / 1.05 var(--display);
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    --at: 38%;
+    appearance: none;
+    width: 100%;
+    height: 2rem;
+    margin: 1rem 0 1.75rem;
+    background: linear-gradient(90deg, var(--hot) var(--at), var(--line) var(--at)) center / 100% 8px no-repeat;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--ink);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--ink);
+  }
+
+  .pick__checks {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .pick__checks label {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .pick__checks input {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--ink);
+  }
+
+  .pick__plan {
+    margin: 0;
+    font: 500 clamp(1.6rem, 3vw, 2.4rem) / 1 var(--display);
+    letter-spacing: -0.03em;
+  }
+
+  .pick__price {
+    margin: 0.75rem 0 1.25rem;
+    font-weight: 500;
+  }
+
+  .pick__price b {
+    font: 500 clamp(4rem, 9vw, 7.5rem) / 0.9 var(--display);
+    letter-spacing: -0.05em;
+  }
+
+  .pick__why {
+    min-height: 3.2em;
+    max-width: 26rem;
+    font-weight: 500;
+  }
+
+  .pick :global(.pick__go) {
+    margin-top: auto;
+    background: #fff;
+    color: var(--ink);
+  }
+
+  @media (max-width: 860px) {
+    .pick {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

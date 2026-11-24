@@ -1,0 +1,144 @@
+---
+/**
+ * The home page's words can be typed over, as the owner of a Brim.js site would in the editor: a blue outline, the
+ * element's name, a caret. Nothing is sent or kept. In the real editor (a frame, or ?edit) it steps aside.
+ */
+---
+
+<div class="tried" data-tried hidden>
+  <span data-tried-count aria-live="polite"></span>
+  <span class="tried__note">Only you see this</span>
+  <button type="button" data-tried-undo>Discard</button>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-tried]");
+  if (bar && window.top === window && !new URLSearchParams(location.search).has("edit")) {
+    const before = new Map<HTMLElement, string>();
+    const changed = new Set<HTMLElement>();
+    const count = bar.querySelector<HTMLElement>("[data-tried-count]")!;
+    const update = () => {
+      bar.hidden = changed.size === 0;
+      count.textContent = `${changed.size} unsaved ${changed.size === 1 ? "change" : "changes"}`;
+    };
+    const put = (el: HTMLElement) => {
+      el.innerHTML = before.get(el)!;
+      changed.delete(el);
+    };
+
+    /** Makes an element one that can be typed in, the first time the pointer is over it. */
+    const ready = (el: HTMLElement) => {
+      if (before.has(el)) return;
+      // The source's line breaks and indentation go first: an editable element would show them.
+      el.innerHTML = el.innerHTML.replace(/\s+/g, " ").replace(/ ?(<br[^>]*>) ?/g, "$1").trim();
+      before.set(el, el.innerHTML);
+      el.contentEditable = "true";
+      el.tabIndex = -1;
+      el.spellcheck = false;
+      el.addEventListener("input", () => {
+        if (el.innerHTML === before.get(el)) changed.delete(el);
+        else changed.add(el);
+        update();
+      });
+      el.addEventListener("paste", (event) => {
+        event.preventDefault();
+        document.execCommand("insertText", false, event.clipboardData?.getData("text/plain") ?? "");
+      });
+      el.addEventListener("keydown", (event) => {
+        if (event.isComposing) return;
+        if (event.key === "Enter") {
+          event.preventDefault();
+          document.execCommand("insertLineBreak");
+        }
+        if (event.key === "Escape") {
+          put(el);
+          update();
+          el.blur();
+        }
+      });
+    };
+
+    for (const el of document.querySelectorAll<HTMLElement>("main :is(h1, h2), main .lede, .tried-text")) {
+      el.dataset.try = el.matches("h1, h2") ? "Heading" : "Text";
+      el.addEventListener("pointerenter", () => ready(el));
+      el.addEventListener("pointerdown", () => ready(el));
+    }
+    // The title of a site looked at through its window.
+    new MutationObserver(() => {
+      const title = document.querySelector<HTMLElement>("[data-opened-site] .mini b");
+      if (!title || title.dataset.try) return;
+      title.dataset.try = "Heading";
+      ready(title);
+    }).observe(document.body, { childList: true, subtree: true });
+
+    bar.querySelector("[data-tried-undo]")!.addEventListener("click", () => {
+      for (const el of [...changed]) put(el);
+      update();
+    });
+  }
+</script>
+
+<style is:global>
+  [data-try] {
+    outline: 2px solid transparent;
+    outline-offset: 5px;
+    cursor: text;
+  }
+
+  [data-try]:hover {
+    outline-color: rgb(29 78 216 / 0.55);
+  }
+
+  [data-try]:focus {
+    outline-color: #1d4ed8;
+  }
+
+  :is(.cta, .dom__card, .ship) [data-try]:hover,
+  :is(.cta, .dom__card, .ship) [data-try]:focus {
+    outline-color: #fff;
+  }
+
+  .opened .mini [data-try] {
+    user-select: text;
+    outline-offset: 0.1em;
+    outline-color: #1d4ed8;
+  }
+
+  .tried {
+    position: fixed;
+    z-index: 60;
+    left: 50%;
+    bottom: 1.25rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.5rem 0.5rem 0.5rem 1.1rem;
+    translate: -50% 0;
+    border-radius: 0.6rem;
+    background: var(--night);
+    color: #fff;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .tried__note {
+    color: var(--night-ink-2);
+    font-weight: 400;
+  }
+
+  .tried button {
+    padding: 0.5rem 0.9rem;
+    border: 0;
+    border-radius: 0.35rem;
+    background: #fff;
+    color: #141416;
+    font: 600 0.95rem var(--font);
+    cursor: pointer;
+  }
+
+  @media (max-width: 480px) {
+    .tried__note {
+      display: none;
+    }
+  }
+</style>

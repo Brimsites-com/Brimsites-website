@@ -1,0 +1,20 @@
+# Brim.js: the local database (content, users, form responses) and images uploaded in the editor.
+.brim
+public/uploads
+
+# Dependencies, builds and local settings: never in git (.npmrc holds a registry token).
+node_modules
+dist
+.astro
+.npmrc
+.env
+.env.*
+.DS_Store
+
+# What the site is filled from (product photos, catalogues, data for an import): content, not code.
+# The pictures are uploads on the live site; they reach it with `brimsites restore`, never with a deploy.
+import
+seed/images
+
+# The local link to the Brimsites site (brimsites sites create --link).
+.brimsites.json

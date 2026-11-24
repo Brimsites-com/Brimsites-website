@@ -1,0 +1,168 @@
+---
+import { Text } from "brimjs/components";
+import MiniSite from "./MiniSite.astro";
+
+/** For people who build sites for others: a site leaves one house and moves into another. */
+const points = [
+  ["A team per client, or one for all", "Each team has its own invoices. Owners, members and viewers, and guests who see one site."],
+  ["Give the site away", "Transfer it to the client's account and stay as a guest if you both want. No card moves with it."],
+  ["They edit, you keep the code", "The client has the editor and its roles. The repository and the design stay with you."],
+  ["No seats", "Invite everyone. Plans are per site, whoever works on it."],
+];
+const yours = [3, 8, -1, 5, 1, 0, -1, 6, 9];
+const theirs = [-1, -1, 2, -1];
+---
+
+<section class="section hand" id="agencies">
+  <div class="container">
+    <Text nodeId="hand-title" as="h2" class="hand__title">Build it in your house. Move it to theirs.</Text>
+
+    <div class="scene" data-scene aria-hidden="true">
+      <div class="scene__house scene__house--yours">
+        {yours.map((look, i) => (
+          <span class:list={["scene__win", i === 4 && "scene__win--from"]}>{look >= 0 && i !== 4 && <MiniSite look={look} />}</span>
+        ))}
+      </div>
+      <div class="scene__house scene__house--theirs">
+        {theirs.map((look, i) => (
+          <span class:list={["scene__win", i === 1 && "scene__win--to"]}>{look >= 0 && <MiniSite look={look} />}</span>
+        ))}
+      </div>
+      <span class="scene__site"><MiniSite look={1} /></span>
+    </div>
+
+    <dl>
+      {points.map(([name, text], i) => (
+        <div>
+          <dt><Text nodeId={`hand-${i + 1}-name`} as="span">{name}</Text></dt>
+          <dd><Text nodeId={`hand-${i + 1}-text`} as="span">{text}</Text></dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<script>
+  // The move follows the scroll: it leaves as the scene comes up, and is at home by the time it is in the middle.
+  for (const scene of document.querySelectorAll<HTMLElement>("[data-scene]")) {
+    const site = scene.querySelector<HTMLElement>(".scene__site")!;
+    const from = scene.querySelector<HTMLElement>(".scene__win--from")!;
+    const to = scene.querySelector<HTMLElement>(".scene__win--to")!;
+    let asked = false;
+    const draw = () => {
+      asked = false;
+      const s = scene.getBoundingClientRect();
+      const a = from.getBoundingClientRect();
+      const b = to.getBoundingClientRect();
+      const raw = (innerHeight * 0.92 - s.top) / (innerHeight * 0.62);
+      const p = Math.max(0, Math.min(1, (raw - 0.35) / 0.65));
+      const ease = (x: number) => x * x * (3 - 2 * x);
+      const out = ease(Math.min(1, p / 0.28));
+      const across = ease(Math.max(0, Math.min(1, (p - 0.2) / 0.55)));
+      const down = ease(Math.max(0, Math.min(1, (p - 0.72) / 0.28)));
+      const lift = -a.height * 0.35 - (a.top - s.top);
+      const x = a.left - s.left + (b.left - a.left) * across;
+      const high = a.top - s.top + lift * out;
+      const y = high + (b.top - s.top - high) * down;
+      const w = a.width + (b.width - a.width) * down;
+      site.style.width = `${w}px`;
+      site.style.transform = `translate(${x}px, ${y}px)`;
+    };
+    const ask = () => {
+      if (asked) return;
+      asked = true;
+      requestAnimationFrame(draw);
+    };
+    addEventListener("scroll", ask, { passive: true });
+    new ResizeObserver(draw).observe(scene);
+    new IntersectionObserver(([entry]) => scene.classList.toggle("is-off", !entry.isIntersecting)).observe(scene);
+    draw();
+  }
+</script>
+
+<style>
+  .hand {
+    overflow: clip;
+  }
+
+  .hand :global(.hand__title) {
+    max-width: 13ch;
+    font-size: clamp(2.6rem, 7.4vw, 7rem);
+  }
+
+  .scene {
+    --w: clamp(3.4rem, 9.6vw, 9rem);
+    --g: clamp(7px, 0.9vw, 13px);
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-top: calc(var(--w) * 0.9);
+  }
+
+  .scene__house {
+    display: grid;
+    gap: var(--g);
+    padding: var(--g);
+  }
+
+  .scene__house--yours {
+    grid-template-columns: repeat(3, var(--w));
+    background: linear-gradient(var(--brand-gold), var(--brand-orange) 40%, var(--brand-red));
+  }
+
+  .scene__house--theirs {
+    grid-template-columns: repeat(2, var(--w));
+    background: #d4d4db;
+  }
+
+  .scene__win {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: rgb(60 8 4 / 0.28);
+  }
+
+  .scene__house--theirs .scene__win {
+    background: #b3b3bc;
+  }
+
+  .scene__site {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--w);
+    aspect-ratio: 1;
+    overflow: hidden;
+    will-change: transform;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem clamp(1.5rem, 3vw, 3rem);
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  }
+
+  dt {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 900px) {
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

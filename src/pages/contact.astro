@@ -1,0 +1,143 @@
+---
+import { Form, Setting, Text } from "brimjs/components";
+import { getSiteSettings } from "brimjs/content";
+import Site from "../layouts/Site.astro";
+import { siteSettings } from "../site-settings.ts";
+
+const { email } = await getSiteSettings(siteSettings);
+const fields = [
+  { name: "name", label: "Name", type: "text", required: true, placeholder: "Your name", width: "half" },
+  { name: "email", label: "Email", type: "email", required: true, placeholder: "you@company.com", width: "half" },
+  {
+    name: "topic",
+    label: "What is it about?",
+    type: "select",
+    options: ["Moving a site to Brimsites", "Agency or many sites", "Billing", "Something else"],
+  },
+  { name: "message", label: "Message", type: "textarea", required: true, placeholder: "Tell us about your site or your question" },
+];
+---
+
+<Site title="Contact" description="Questions about hosting a Brim.js site, agency plans or billing? Write to the Brimsites team.">
+  <section class="section contact">
+    <div class="container contact__inner">
+      <div class="contact__copy">
+        <Text nodeId="contact-title" as="h1" class="contact__title">Let's talk about your sites</Text>
+        <Text nodeId="contact-lede" class="lede">
+          Moving an agency's sites, planning a launch, or stuck on a deploy: tell us, and a person from the team
+          writes back, usually within a working day.
+        </Text>
+        <div class="contact__cards">
+          {email && (
+            <a class="contact__card" href={`mailto:${email}`}>
+              <span class="contact__label">Email</span>
+              <Setting name="email" />
+            </a>
+          )}
+          <div class="contact__card">
+            <span class="contact__label">Company</span>
+            <Text nodeId="contact-company" as="span">LUNA DIGITAL SOLUTIONS S.R.L. · Tunari, Ilfov, Romania</Text>
+          </div>
+        </div>
+      </div>
+      <div class="card contact__form">
+        <Form
+          nodeId="contact-form"
+          formName="Contact"
+          fields={fields}
+          buttonText="Send message"
+          consentLinkUrl="https://dashboard.brimsites.com/privacy"
+          successMessage="Thanks! We got your message and will write back soon."
+        />
+      </div>
+    </div>
+  </section>
+</Site>
+
+<style>
+  .contact {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .contact__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  .contact__title {
+    font-size: clamp(2.75rem, 6.4vw, 6rem);
+  }
+
+  .contact__cards {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .contact__card {
+    display: grid;
+    gap: 0.2rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .contact__label {
+    color: var(--ink-3);
+  }
+
+  .contact__form {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .contact__form :global(input:not([type="checkbox"]):not([type="radio"])),
+  .contact__form :global(select),
+  .contact__form :global(textarea) {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line-2);
+    border-radius: 0.5rem;
+    background: var(--bg);
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+
+  .contact__form :global(input:focus),
+  .contact__form :global(select:focus),
+  .contact__form :global(textarea:focus) {
+    outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-color: var(--accent);
+  }
+
+  .contact__form :global(h2),
+  .contact__form :global(h3) {
+    display: none;
+  }
+
+  .contact__form :global(label) {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .contact__form :global(button[type="submit"]) {
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--hot-gradient);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .contact__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,181 @@
+---
+import { Text } from "brimjs/components";
+import Cta from "../components/Cta.astro";
+import PlanPicker from "../components/PlanPicker.astro";
+import Plans from "../components/Plans.astro";
+import Questions from "../components/Questions.astro";
+import { noSurprises } from "../data/plans.ts";
+import Site from "../layouts/Site.astro";
+
+const rows: [string, string, string, string, string][] = [
+  ["For", "Building and trying it out", "A live site on your own domain", "Busy sites", "High traffic and shops"],
+  ["Price per month", "€0", "€9", "€19", "€49"],
+  ["Price per year", "€0", "€90", "€190", "€490"],
+  ["Visits per month", "—", "About 50,000", "About 250,000", "About 1,000,000"],
+  ["Always on", "—", "✓", "✓", "✓"],
+  ["Your own domain", "—", "✓", "✓", "✓"],
+  ["Daily backups", "—", "✓", "✓", "✓"],
+  ["Team members", "✓", "✓", "✓", "✓"],
+  ["Forms & site MCP", "While awake", "✓", "✓", "✓"],
+  ["Memory", "512 MB", "512 MB", "1 GB", "2 GB"],
+  ["Video", "200 MB", "1 GB", "10 GB", "50 GB"],
+  ["Emails a day", "25", "200", "200", "200"],
+  ["Server locations", "1", "1", "1", "2"],
+  ["Editor, roles & history", "✓", "✓", "✓", "✓"],
+  ["GitHub deploys & rollback", "✓", "✓", "✓", "✓"],
+  ["Priority support", "—", "—", "—", "✓"],
+];
+---
+
+<Site
+  title="Pricing"
+  description="Brimsites plans: Free, Personal €9, Growth €19 and Business €49 per site per month, or ten months for the year. No surprise bills: your price never changes on its own."
+>
+  <section class="section pricing-hero">
+    <div class="container">
+      <div class="section-head">
+        <Text nodeId="pricing-home-title" as="h1" class="pricing-hero__title">Pay for sites, not for people.</Text>
+        <Text nodeId="pricing-home-lede" class="lede">
+          Prices are in euro, per site, final: no VAT is added. Pay by the month, or pay ten months for the year.
+        </Text>
+      </div>
+      <PlanPicker />
+      <Plans />
+    </div>
+  </section>
+
+  <section class="section compare">
+    <div class="container">
+      <div class="section-head">
+        <Text nodeId="compare-title" as="h2">Compare the plans</Text>
+      </div>
+      <div class="compare__wrap">
+        <table class="compare__table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Free</th>
+              <th>Personal</th>
+              <th class="is-pro">Growth</th>
+              <th>Business</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, ...cells]) => (
+              <tr>
+                <th scope="row">{label}</th>
+                {cells.map((cell, i) => (
+                  <td class:list={[i === 2 && "is-pro", cell === "—" && "is-no"]}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="extras">
+        <div class="extra">
+          <Text nodeId="fair-use-title" as="h3">No surprise bills</Text>
+          <Text nodeId="fair-use-text" class="extra__text">{noSurprises.replace(/^No surprise bills\. /, "")}</Text>
+        </div>
+        <div class="extra">
+          <Text nodeId="locations-title" as="h3">Server locations</Text>
+          <Text nodeId="locations-words" class="extra__text">
+            You choose the region from the list in the dashboard; Frankfurt is the default. Business runs in two at
+            once. Pages reach visitors from a CDN on every plan.
+          </Text>
+        </div>
+        <div class="extra">
+          <Text nodeId="billing-title" as="h3">Billing</Text>
+          <ul class="extra__list">
+            <li><Text nodeId="billing-pay" as="span">By card through Stripe, in advance, by the month or the year</Text></li>
+            <li><Text nodeId="billing-2" as="span">Upgrades prorated at once, downgrades as credit</Text></li>
+            <li><Text nodeId="billing-3" as="span">Team invoices for agencies, sites you can hand over</Text></li>
+            <li><Text nodeId="billing-end" as="span">Cancel any time: the plan runs to the end of the period, then the site moves to Free</Text></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Questions only={["price", "start"]} title="About plans and paying." nodeId="pricing-questions" />
+  <Cta />
+</Site>
+
+<style>
+  .pricing-hero {
+    padding-top: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .pricing-hero :global(.pricing-hero__title) {
+    font-size: clamp(2.75rem, 7.4vw, 7rem);
+  }
+
+  .compare {
+    padding-top: 0;
+  }
+
+  .compare__wrap {
+    overflow-x: auto;
+  }
+
+  .compare__table {
+    width: 100%;
+    min-width: 44rem;
+    border-collapse: collapse;
+  }
+
+  .compare__table th,
+  .compare__table td {
+    padding: 0.95rem 1rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+
+  .compare__table thead th {
+    font: 500 1.25rem var(--display);
+  }
+
+  .compare__table tbody th {
+    padding-left: 0;
+    font-weight: 600;
+  }
+
+  .compare__table td {
+    color: var(--ink-2);
+  }
+
+  .compare__table .is-pro {
+    background: var(--night);
+    color: #fff;
+  }
+
+  .compare__table .is-no {
+    color: var(--ink-3);
+  }
+
+  .extras {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .extra__text,
+  .extra__list {
+    color: var(--ink-2);
+  }
+
+  .extra__list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  @media (max-width: 900px) {
+    .extras {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

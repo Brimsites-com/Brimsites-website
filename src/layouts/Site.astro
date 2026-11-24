@@ -1,0 +1,43 @@
+---
+import { Font } from "astro:assets";
+import { Analytics, Seo } from "brimjs/components";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Font cssVariable="--font-geist" preload={[{ subset: "latin" }]} />
+    <Font cssVariable="--font-notch" preload={[{ subset: "latin" }]} />
+    <Font cssVariable="--font-geist-mono" />
+    <Seo title={title} description={description} />
+  </head>
+  <body>
+    <SiteHeader />
+    <main>
+      <slot />
+    </main>
+    <SiteFooter />
+    <!-- Off until the server has BRIM_GOOGLE_ANALYTICS_ID. -->
+    <Analytics policyHref="https://dashboard.brimsites.com/cookies" policyText="Cookie policy" />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --font: var(--font-geist), system-ui, sans-serif;
+    --display: var(--font-notch), var(--font-geist), system-ui, sans-serif;
+    --mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  }
+</style>

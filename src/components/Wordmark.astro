@@ -1,0 +1,39 @@
+---
+import Logo from "./Logo.astro";
+
+/** The Brimsites wordmark: the pixel B, then the name, "sites" in the brand's vermilion. */
+interface Props {
+  text?: string;
+}
+const { text = "Brimsites" } = Astro.props;
+const split = text.toLowerCase().endsWith("sites") ? text.length - 5 : text.length;
+---
+
+<span class="wordmark">
+  <Logo />
+  <span class="wordmark__text">{text.slice(0, split)}<span class="wordmark__sites">{text.slice(split)}</span></span>
+</span>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .wordmark :global(.logo-mark) {
+    width: 20px;
+    height: auto;
+  }
+
+  .wordmark__text {
+    font-family: var(--display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .wordmark__sites {
+    color: var(--brand-vermilion);
+  }
+</style>

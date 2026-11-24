@@ -1,0 +1,178 @@
+---
+import { Link, Text } from "brimjs/components";
+import { getSiteSettings } from "brimjs/content";
+import { noSurprises, plans } from "../data/plans.ts";
+import { siteSettings } from "../site-settings.ts";
+
+const { dashboard } = await getSiteSettings(siteSettings);
+---
+
+<div class="plans">
+  {plans.map((plan) => (
+    <article class:list={["plan", plan.featured && "plan--featured"]} data-plan-card={plan.name}>
+      {plan.featured && <span class="plan__badge">Most picked</span>}
+      <Text nodeId={plan.ids.name} scope="site" as="h3" class="plan__name">{plan.name}</Text>
+      <p class="plan__price">
+        <span class="plan__cur">€</span><Text nodeId={plan.ids.price} scope="site" as="span" class="plan__amount">{plan.price}</Text><span class="plan__per">/ site / month</span>
+      </p>
+      <Text nodeId={plan.ids.blurb} scope="site" class="plan__blurb">{plan.blurb}</Text>
+      <Link
+        nodeId={plan.ids.cta}
+        scope="site"
+        href={dashboard}
+        class:list={["btn", plan.featured ? "btn--brand" : "btn--ghost", "plan__cta"]}
+      >
+        {plan.cta}
+      </Link>
+      <ul class="plan__list">
+        {plan.features.map((feature, i) => (
+          <li><Text nodeId={`${plan.ids.feature}-${i + 1}`} scope="site" as="span">{feature}</Text></li>
+        ))}
+      </ul>
+    </article>
+  ))}
+</div>
+<Text nodeId="plans-no-surprises" scope="site" as="p" class="plans__promise">{noSurprises}</Text>
+
+<style>
+  .plans__promise {
+    max-width: 46rem;
+    margin: 2rem 0 0;
+    font-size: 0.98rem;
+    color: var(--ink-2);
+  }
+
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .plan {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    box-shadow: var(--shadow);
+  }
+
+  .plan--featured {
+    border-color: transparent;
+    background: var(--night);
+    color: #fff;
+  }
+
+  .plan.is-picked {
+    outline: 4px solid var(--hot);
+    outline-offset: -1px;
+  }
+
+  .plan__badge {
+    position: absolute;
+    top: 1.75rem;
+    right: 1.5rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--brand-gold);
+    color: #141416;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .plan--featured :is(.plan__per, .plan__list) {
+    color: #cfcfd6;
+  }
+
+  .plan--featured :global(.plan__blurb) {
+    color: #cfcfd6;
+  }
+
+  .plan--featured .plan__list {
+    border-color: var(--night-line);
+  }
+
+  .plan__name {
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+  }
+
+  .plan__price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.15rem;
+    margin: 0 0 0.6rem;
+  }
+
+  .plan__cur {
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+
+  .plan__price :global(.plan__amount) {
+    font-family: var(--display);
+    font-size: 3.4rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .plan__per {
+    margin-left: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+
+  .plan__blurb {
+    min-height: 3em;
+    margin-bottom: 1.25rem;
+    font-size: 0.92rem;
+    color: var(--ink-2);
+  }
+
+  .plan :global(.plan__cta) {
+    width: 100%;
+    min-height: 2.75rem;
+  }
+
+  .plan__list {
+    display: grid;
+    gap: 0.65rem;
+    margin: 1.5rem 0 0;
+    padding: 1.25rem 0 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+    font-size: 0.9rem;
+  }
+
+  .plan__list li {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+
+  .plan__list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.45em;
+    width: 0.65rem;
+    height: 0.65rem;
+    background: var(--brand-gold);
+  }
+
+  @media (max-width: 1080px) {
+    .plans {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 1.75rem;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .plans {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

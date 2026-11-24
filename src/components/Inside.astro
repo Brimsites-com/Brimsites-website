@@ -1,0 +1,153 @@
+---
+import { Text } from "brimjs/components";
+import Pixel from "./Pixel.astro";
+
+/** What every site has: a house cut open, a room for each thing, all of it readable without a click. */
+const rooms = [
+  {
+    key: "server",
+    name: "Server",
+    text: "Your site runs alone, on Node 22 or 24, with a volume of its own. If it stops, it is started again and you get an email. You choose the region; Frankfurt is the default.",
+    art: ["########", "#oo....#", "########", "........", "########", "#oo....#", "########"],
+  },
+  {
+    key: "database",
+    name: "Database",
+    text: "Texts, items, users and messages live in the site's own database, kept in Germany. A deploy never touches it, so new code cannot overwrite what the owner wrote.",
+    art: [".######.", "########", "#oooooo#", "########", "#oooooo#", "########", ".######."],
+  },
+  {
+    key: "uploads",
+    name: "Pictures and video",
+    text: "Uploads go to storage and are served by the CDN at the size each screen needs. Video goes straight to a streaming host and plays at the quality that fits.",
+    art: ["########", "#.....o#", "#.#....#", "#.##.#.#", "#.######", "########"],
+  },
+  {
+    key: "editor",
+    name: "Editor",
+    text: "Owners click a word and type. Owner, editor and writer roles decide who may do what, and 90 days of history can put a text or a whole page back.",
+    art: ["......##", ".....#o#", "....#o#.", "...#o#..", "..#o#...", ".##o....", ".##....."],
+  },
+  {
+    key: "forms",
+    name: "Forms",
+    text: "Messages are saved in the site and emailed to its people, up to 200 emails a day on a paid plan. Spam is stopped without a captcha. Your own SMTP server works too.",
+    art: ["########", "##....##", "#.#..#.#", "#..##..#", "#......#", "########"],
+  },
+  {
+    key: "mcp",
+    name: "MCP",
+    text: "Claude, Cursor or any MCP client signs in with a token and changes content with a person's role. What it changes is in the history and can be taken back.",
+    art: ["..#..#..", "..#..#..", ".######.", ".#oooo#.", ".######.", "...##...", "...##..."],
+  },
+  {
+    key: "backups",
+    name: "Copies",
+    text: "The content is copied every day and the last seven copies are kept, ready to download or put back. Before a restore, the content you have now is copied first.",
+    art: [".######.", "#......#", "#..#...#", "#..#...#", "#..###.#", "#......#", ".######."],
+  },
+  {
+    key: "secrets",
+    name: "Settings",
+    text: "Keys and environment variables are encrypted where they are kept, and changing one does not need a restart.",
+    art: [".###....", "#...#...", "#...####", "#...#.#.", ".###..#."],
+  },
+];
+---
+
+<section class="section inside" id="inside">
+  <div class="container">
+    <div class="section-head">
+      <Text nodeId="inside-title" as="h2">Open any window. This is what is inside.</Text>
+      <Text nodeId="inside-lede" class="lede">
+        A Brim.js site is more than files: it has an editor, a database, forms and an MCP. Every site gets all of it, and
+        shares none of it.
+      </Text>
+    </div>
+
+    <ul class="house">
+      {rooms.map((room) => (
+        <li class="room">
+          <Pixel rows={room.art} />
+          <div>
+            <Text nodeId={`inside-${room.key}-name`} as="h3">{room.name}</Text>
+            <Text nodeId={`inside-${room.key}-text`}>{room.text}</Text>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .house {
+    --beam: clamp(8px, 0.9vw, 12px);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--beam);
+    margin: 0;
+    padding: var(--beam);
+    background: linear-gradient(var(--brand-gold), var(--brand-orange) 40%, var(--brand-vermilion) 75%, var(--brand-red));
+    list-style: none;
+  }
+
+  .room {
+    --pixel-2: var(--brand-orange);
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+    align-items: end;
+    padding: clamp(1.1rem, 1.8vw, 1.75rem);
+    background: #fff;
+  }
+
+  .room :global(.pixel) {
+    align-self: start;
+    width: auto;
+    max-width: 100%;
+    height: clamp(2.75rem, 4.6vw, 4.5rem);
+  }
+
+  .room > div {
+    align-self: start;
+  }
+
+  .room :global(h3) {
+    margin-bottom: 0.4rem;
+    font-size: 1.35rem;
+    font-weight: 500;
+  }
+
+  .room :global(p) {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1060px) {
+    .house {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* On a phone each room is a row: its picture, then what it is. */
+  @media (max-width: 620px) {
+    .house {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .room {
+      grid-template-columns: 3.25rem minmax(0, 1fr);
+      grid-template-rows: auto;
+      gap: 1.1rem;
+      align-items: start;
+      padding: 1.1rem;
+    }
+
+    .room :global(.pixel) {
+      width: 100%;
+      height: auto;
+    }
+  }
+</style>

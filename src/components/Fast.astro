@@ -1,0 +1,305 @@
+---
+import { Text } from "brimjs/components";
+
+/**
+ * Where a visit goes: to the CDN, and to the site's server only when the CDN has no copy. The two times were measured
+ * with curl from Romania on 24 November 2026, first byte, median of nine requests: brimjs.brimsites.com kept by the CDN
+ * (39 ms), and an address of it the server answers itself (77 ms).
+ */
+const facts = [
+  ["Pages are kept close to visitors", "Bunny's CDN keeps each page for a day, or until something changes. A save drops only your site's pages."],
+  ["Pictures at the right size", "Uploads are resized for each screen and kept for good. Pictures in your code get smaller copies too."],
+  ["Video that streams", "It plays as HLS at the quality that fits, and does not count as traffic."],
+  ["Campaign links share one copy", "A link with utm, fbclid or gclid is the same page to the CDN, so ads do not slow it down."],
+  ["Busy minutes", "Visits answered from the CDN are never limited. What has to reach your server is rate limited per address."],
+  ["Safe headers, set for you", "HSTS, a content policy, no sniffing, and dot files like .env answered with a 404 at the edge."],
+];
+---
+
+<section class="section fast" id="speed">
+  <div class="container">
+    <div class="section-head">
+      <Text nodeId="fast-home-title" as="h2">Most visits never reach your server.</Text>
+      <Text nodeId="fast-home-lede" class="lede">
+        A page is drawn once, then answered by the CDN. Press Visit a few times, then save a change, and follow the pixel.
+      </Text>
+    </div>
+
+    <div class="path" data-path data-kept="no">
+      <div class="path__line" aria-hidden="true">
+        <div class="stop"><b>A visitor</b><i class="stop__box stop__box--visitor"></i></div>
+        <div class="stop"><b>The CDN, nearby</b><i class="stop__box stop__box--cdn"><em data-copy></em></i></div>
+        <div class="stop"><b>Your site's server</b><i class="stop__box stop__box--server"></i></div>
+        <span class="path__pixel" data-pixel></span>
+      </div>
+      <div class="path__foot">
+        <div class="path__buttons">
+          <button type="button" data-visit>Visit the page</button>
+          <button type="button" data-save>Save a change</button>
+        </div>
+        <p class="path__said" data-said aria-live="polite">Nobody has been here yet.</p>
+        <p class="path__time"><b data-time>&nbsp;</b></p>
+      </div>
+    </div>
+    <Text nodeId="fast-home-measure" class="fast__measure">
+      First byte of brimjs.brimsites.com from Romania, median of nine requests on 24 November 2026: 39 ms from the CDN, 77 ms
+      when the server answers. Yours will differ with the distance and the page.
+    </Text>
+
+    <dl class="fast__facts">
+      {facts.map(([name, text], i) => (
+        <div>
+          <dt><Text nodeId={`fast-home-${i + 1}-name`} as="span">{name}</Text></dt>
+          <dd><Text nodeId={`fast-home-${i + 1}-text`} as="span">{text}</Text></dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-path]")) {
+    const one = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const pixel = one("[data-pixel]");
+    const said = one("[data-said]");
+    const time = one("[data-time]");
+    const visit = one<HTMLButtonElement>("[data-visit]");
+    const save = one<HTMLButtonElement>("[data-save]");
+    const line = one(".path__line");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const boxes = () => [...root.querySelectorAll<HTMLElement>(".stop__box")];
+    const at = (box: HTMLElement) => {
+      const a = line.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      return { x: b.left - a.left + b.width / 2 - pixel.offsetWidth / 2, y: b.top - a.top + b.height / 2 - pixel.offsetHeight / 2 };
+    };
+    const go = async (stops: HTMLElement[], leg: number) => {
+      for (let i = 1; i < stops.length; i++) {
+        const a = at(stops[i - 1]);
+        const b = at(stops[i]);
+        pixel.style.transform = `translate(${b.x}px, ${b.y}px)`;
+        await pixel.animate([{ transform: `translate(${a.x}px, ${a.y}px)` }, { transform: `translate(${b.x}px, ${b.y}px)` }], { duration: still ? 0 : leg, easing: "steps(14)" }).finished;
+      }
+    };
+    const busy = (on: boolean) => {
+      visit.disabled = save.disabled = on;
+      root.toggleAttribute("data-busy", on);
+    };
+    visit.addEventListener("click", async () => {
+      busy(true);
+      time.textContent = " ";
+      const [visitor, cdn, server] = boxes();
+      if (root.dataset.kept === "yes") {
+        await go([visitor, cdn, visitor], 360);
+        said.textContent = "The CDN had it. Your server did not hear about it.";
+        time.textContent = "39 ms";
+      } else {
+        await go([visitor, cdn, server], 520);
+        await go([server, cdn], 520);
+        root.dataset.kept = "yes";
+        await go([cdn, visitor], 520);
+        said.textContent = "The first visit: your server drew the page, and the CDN kept a copy.";
+        time.textContent = "77 ms";
+      }
+      busy(false);
+    });
+    save.addEventListener("click", async () => {
+      busy(true);
+      time.textContent = " ";
+      said.textContent = "Saved on the server. The CDN drops its copy a few seconds later.";
+      const [, cdn, server] = boxes();
+      await go([server, cdn], 620);
+      root.dataset.kept = "no";
+      busy(false);
+    });
+  }
+</script>
+
+<style>
+  .fast {
+    background: var(--bg);
+  }
+
+  .path {
+    padding: clamp(1.25rem, 4vw, 3.5rem);
+    border-radius: var(--radius);
+    background: var(--night);
+    color: #fff;
+  }
+
+  .path__line {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    padding-bottom: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .path__line::before {
+    content: "";
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: calc(clamp(1.75rem, 4vw, 3rem) + clamp(5rem, 13vw, 12rem) / 2);
+    border-top: 6px dotted #4a4a52;
+  }
+
+  .stop {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    justify-items: center;
+    align-content: end;
+  }
+
+  .stop b {
+    font: 500 clamp(0.95rem, 2vw, 1.6rem) / 1.1 var(--display);
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+
+  .stop__box {
+    display: grid;
+    place-items: center;
+    width: clamp(5rem, 13vw, 12rem);
+    aspect-ratio: 1;
+  }
+
+  .stop__box--visitor {
+    background: #fff;
+  }
+
+  .stop__box--cdn {
+    border: 6px solid var(--brand-gold);
+    background: var(--night);
+  }
+
+  .stop__box--cdn em {
+    width: 100%;
+    height: 100%;
+    background: var(--brand-gold);
+    clip-path: inset(100% 0 0);
+    transition: clip-path 0.45s steps(6);
+  }
+
+  [data-kept="yes"] .stop__box--cdn em {
+    clip-path: inset(0);
+  }
+
+  .stop__box--server {
+    background: var(--hot);
+  }
+
+  .path__pixel {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    width: clamp(1rem, 2.4vw, 1.9rem);
+    aspect-ratio: 1;
+    background: #fff;
+    box-shadow: 0 0 0 5px var(--night);
+    opacity: 0;
+  }
+
+  [data-busy] .path__pixel {
+    opacity: 1;
+  }
+
+  .path__foot {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 1rem clamp(1.25rem, 3vw, 2.5rem);
+    align-items: center;
+    padding-top: clamp(1.25rem, 3vw, 2rem);
+    border-top: 1px solid var(--night-line);
+  }
+
+  .path__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .path__buttons button {
+    min-height: 3rem;
+    padding: 0 1.2rem;
+    border: 1px solid #4a4a52;
+    border-radius: 0.5rem;
+    background: none;
+    color: #fff;
+    font: 500 1rem var(--font);
+    cursor: pointer;
+  }
+
+  .path__buttons button:first-child {
+    border-color: transparent;
+    background: var(--hot-gradient);
+  }
+
+  .path__buttons button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .path__said,
+  .path__time {
+    margin: 0;
+  }
+
+  .path__said {
+    color: var(--night-ink-2);
+  }
+
+  .path__time b {
+    display: block;
+    min-width: 5ch;
+    font: 500 clamp(2.4rem, 5vw, 4.2rem) / 1 var(--display);
+    letter-spacing: -0.04em;
+    text-align: right;
+  }
+
+  .fast :global(.fast__measure) {
+    max-width: 52rem;
+    margin: 1rem 0 0;
+    font-size: 0.95rem;
+    color: var(--ink-2);
+  }
+
+  .fast__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem clamp(1.5rem, 4vw, 4rem);
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  }
+
+  dt {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0.2rem 0 0;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 860px) {
+    .path__foot {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .path__time b {
+      text-align: left;
+    }
+
+    .fast__facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .fast__facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

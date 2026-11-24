@@ -1,0 +1,147 @@
+---
+import { Text } from "brimjs/components";
+
+/** Brimsites next to the two other ways to host a Brim.js site. */
+const rows: [string, string, string, string][] = [
+  ["Editor, forms and MCP online", "Running from the first deploy", "Yes, once you set the server up", "No: only the pages"],
+  ["Database and uploads", "Included, the content copied every day", "Yours to keep and to back up", "Somewhere else"],
+  ["Deploys without a gap", "Built in", "You build it", "Built in, usually"],
+  ["HTTPS and a CDN", "Included", "You add them", "Included, usually"],
+  ["When the server stops", "Started again, with an email to you", "You find out", "There is no server"],
+  ["New Brim.js versions", "The newest your site allows, on each deploy", "When you update", "When you update"],
+  ["Moving away", "Export the database and the uploads", "It is already yours", "Copy the files"],
+  ["What it costs", "€0 to €49 a month per site", "A server and your evenings", "Often nothing"],
+];
+---
+
+<section class="section cmp" id="compare">
+  <div class="container">
+    <div class="section-head">
+      <Text nodeId="cmp-title" as="h2">Or host it yourself. Really.</Text>
+      <Text nodeId="cmp-lede" class="lede">
+        Brim.js runs on any machine with Node and a disk. This is what Brimsites does for you, and what you would do
+        instead.
+      </Text>
+    </div>
+    <div class="cmp__scroll" tabindex="0" role="region" aria-label="Brimsites compared with your own server and a static host">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">What</span></th>
+            <th scope="col" class="cmp__us">Brimsites</th>
+            <th scope="col">Your own server</th>
+            <th scope="col">A static host</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([what, us, own, files], i) => (
+            <tr style={`--row:${i * 11}`}>
+              <th scope="row"><Text nodeId={`cmp-${i + 1}-what`} as="span">{what}</Text></th>
+              <td class="cmp__us"><Text nodeId={`cmp-${i + 1}-us`} as="span">{us}</Text></td>
+              <td><Text nodeId={`cmp-${i + 1}-own`} as="span">{own}</Text></td>
+              <td><Text nodeId={`cmp-${i + 1}-files`} as="span">{files}</Text></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cmp__scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  th,
+  td {
+    padding: 1.05rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    font: 500 1.4rem var(--display);
+    letter-spacing: -0.02em;
+  }
+
+  tbody th {
+    padding-left: 0;
+    font-weight: 600;
+  }
+
+  td {
+    color: var(--ink-2);
+  }
+
+  .cmp__us {
+    border-bottom-color: rgb(255 255 255 / 0.22);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  thead .cmp__us {
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: #f74f1a;
+  }
+
+  tbody .cmp__us {
+    background: color-mix(in oklab, #f74f1a, #db202d calc(var(--row) * 1%));
+  }
+
+  tbody tr:last-child .cmp__us {
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+
+  @media (max-width: 760px) {
+    table,
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tbody tr {
+      padding-block: 1.25rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th,
+    td,
+    tbody tr:last-child .cmp__us {
+      padding: 0.5rem 0;
+      border: 0;
+    }
+
+    tbody .cmp__us {
+      padding: 0.75rem 0.9rem !important;
+      border-radius: 0.4rem !important;
+    }
+
+    td::before {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 400;
+      opacity: 0.85;
+    }
+
+    td:nth-child(2)::before { content: "Brimsites"; }
+    td:nth-child(3)::before { content: "Your own server"; }
+    td:nth-child(4)::before { content: "A static host"; }
+  }
+</style>

@@ -1,0 +1,155 @@
+---
+import { Text } from "brimjs/components";
+
+/**
+ * The settings a Brim.js site on your own server needs, and what stands in for each here. The names are Brim.js's own
+ * (its docs/deploy.md); the platform gives every one of them to the site (editor/server.mjs in brim-platform).
+ */
+const lines = [
+  ["BRIM_MAIL_URL", "Email", "Sending is set up. Form messages, invitations and password links go out from day one, up to 200 a day on a paid plan."],
+  ["BRIM_DATABASE_URL", "Database", "Each site gets its own, created with it and copied every day."],
+  ["BRIM_MEDIA_STORAGE_URL", "Uploads", "Pictures go to storage behind the CDN. Nothing to mount, no disk to fill."],
+  ["BRIM_VIDEO_UPLOADS_URL", "Video", "Upload in the editor, straight to the streaming host, up to 2 GB a file."],
+  ["BRIM_CLIENT_IP_HEADER", "Visitors' addresses", "The right header is set, so rate limits count visitors and not the proxy."],
+  ["BRIM_SITE_URL", "The address", "Follows the domain you choose, in emails, sitemaps and share links."],
+];
+const also = [
+  ["Sign in with Brimsites", "Owners open the editor with the account they have, no extra password."],
+  ["An email when it matters", "A failed deploy or a crash is emailed to the owner, with the end of the log."],
+  ["Logs and a console", "Build and server output, and commands in the site's own container."],
+  ["Your own instead", "Any of these can be your own service: set the variable and it wins."],
+];
+---
+
+<section class="section ready" data-tone="dark" id="ready">
+  <div class="container">
+    <div class="section-head">
+      <Text nodeId="ready-title" as="h2">Your .env file is empty. That is the point.</Text>
+      <Text nodeId="ready-lede" class="lede">
+        On your own server these are yours to find, pay for and fill in. Here they are set before your first deploy.
+      </Text>
+    </div>
+
+    <ol class="env" data-env>
+      {lines.map(([name, what, text], i) => (
+        <li data-line>
+          <code><span>{name}=</span></code>
+          <div>
+            <b><Text nodeId={`ready-${i + 1}-name`} as="span">{what}</Text></b>
+            <Text nodeId={`ready-${i + 1}-text`}>{text}</Text>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <dl class="ready__also">
+      {also.map(([name, text], i) => (
+        <div>
+          <dt><Text nodeId={`ready-also-${i + 1}-name`} as="span">{name}</Text></dt>
+          <dd><Text nodeId={`ready-also-${i + 1}-text`} as="span">{text}</Text></dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<script>
+  // A line is crossed out as it comes up the screen, and back as it goes down.
+  for (const root of document.querySelectorAll<HTMLElement>("[data-env]")) {
+    const watch = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) entry.target.toggleAttribute("data-done", entry.isIntersecting || entry.boundingClientRect.top < 0);
+      },
+      { rootMargin: "0px 0px -32% 0px" },
+    );
+    for (const line of root.querySelectorAll("[data-line]")) watch.observe(line);
+  }
+</script>
+
+<style>
+  .env {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .env li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 0.75rem clamp(2rem, 5vw, 5rem);
+    align-items: center;
+    padding: clamp(1rem, 2vw, 1.6rem) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .env code {
+    font-size: clamp(1rem, 2.5vw, 2.1rem);
+    overflow-wrap: anywhere;
+  }
+
+  .env code span {
+    background: linear-gradient(var(--brand-vermilion), var(--brand-vermilion)) 0 54% / 0 0.16em no-repeat;
+    transition:
+      background-size 0.5s steps(10),
+      color 0.5s ease;
+  }
+
+  .env [data-done] code span {
+    background-size: 100% 0.16em;
+    color: #75757e;
+  }
+
+  .env b {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .env :global(p) {
+    margin: 0.15rem 0 0;
+    color: var(--ink-2);
+  }
+
+  .env li > div {
+    opacity: 0.35;
+    transition: opacity 0.5s ease;
+  }
+
+  .env [data-done] > div {
+    opacity: 1;
+  }
+
+  .ready__also {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem clamp(1.5rem, 3vw, 3rem);
+    margin: 0;
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid var(--line);
+  }
+
+  dt {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0.2rem 0 0;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 860px) {
+    .env li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ready__also {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .ready__also {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
