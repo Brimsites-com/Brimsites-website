@@ -9,8 +9,8 @@ import Site from "../layouts/Site.astro";
 
 const rows: [string, string, string, string, string][] = [
   ["For", "Building and trying it out", "A live site on your own domain", "Busy sites", "High traffic and shops"],
-  ["Price per month", "€0", "€9", "€19", "€49"],
-  ["Price per year", "€0", "€90", "€190", "€490"],
+  ["Price per month, + VAT", "€0", "€9", "€19", "€49"],
+  ["Price per year, + VAT", "€0", "€90", "€190", "€490"],
   ["Visits per month", "—", "About 50,000", "About 250,000", "About 1,000,000"],
   ["Always on", "—", "✓", "✓", "✓"],
   ["Your own domain", "—", "✓", "✓", "✓"],
@@ -29,14 +29,14 @@ const rows: [string, string, string, string, string][] = [
 
 <Site
   title="Pricing"
-  description="Brimsites plans: Free, Personal €9, Growth €19 and Business €49 per site per month, or ten months for the year. No surprise bills: your price never changes on its own."
+  description="Brimsites plans: Free, Personal €9, Growth €19 and Business €49 per site per month (+ VAT), or ten months for the year. No surprise bills: your price never changes on its own."
 >
   <section class="section pricing-hero">
     <div class="container">
       <div class="section-head">
         <Text nodeId="pricing-home-title" as="h1" class="pricing-hero__title">Pay for sites, not for people.</Text>
         <Text nodeId="pricing-home-lede" class="lede">
-          Prices are in euro, per site, final: no VAT is added. Pay by the month, or pay ten months for the year.
+          Prices are in euro, per site, without VAT: at checkout, Stripe adds the VAT of your country (21% in Romania) and shows the total before you pay. Pay by the month, or pay ten months for the year.
         </Text>
       </div>
       <PlanPicker />

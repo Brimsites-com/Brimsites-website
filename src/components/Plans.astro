@@ -13,7 +13,7 @@ const { dashboard } = await getSiteSettings(siteSettings);
       {plan.featured && <span class="plan__badge">Most picked</span>}
       <Text nodeId={plan.ids.name} scope="site" as="h3" class="plan__name">{plan.name}</Text>
       <p class="plan__price">
-        <span class="plan__cur">€</span><Text nodeId={plan.ids.price} scope="site" as="span" class="plan__amount">{plan.price}</Text><span class="plan__per">/ site / month</span>
+        <span class="plan__cur">€</span><Text nodeId={plan.ids.price} scope="site" as="span" class="plan__amount">{plan.price}</Text><span class="plan__per">/ site / month{Number(plan.price) > 0 && " + VAT"}</span>
       </p>
       <Text nodeId={plan.ids.blurb} scope="site" class="plan__blurb">{plan.blurb}</Text>
       <Link

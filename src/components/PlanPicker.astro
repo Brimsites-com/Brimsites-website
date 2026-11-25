@@ -20,7 +20,7 @@ const { dashboard } = await getSiteSettings(siteSettings);
   </div>
   <div class="pick__answer" aria-live="polite">
     <p class="pick__plan" data-plan>Personal</p>
-    <p class="pick__price"><b data-price>€9</b> <span data-per>a month</span></p>
+    <p class="pick__price"><b data-price>€9</b> <span data-per>a month + VAT</span></p>
     <p class="pick__why" data-why></p>
     <Link nodeId="pick-start" scope="site" href={dashboard} class="btn pick__go">Start for free</Link>
   </div>
@@ -53,7 +53,7 @@ const { dashboard } = await getSiteSettings(siteSettings);
         : (two ? plans[2] : (plans.find((p) => visits <= p.upTo) ?? plans[2]));
       one("[data-plan]").textContent = plan.name;
       one("[data-price]").textContent = `€${year ? plan.price * 10 : plan.price}`;
-      one("[data-per]").textContent = year ? "a year, for one site" : "a month, for one site";
+      one("[data-per]").textContent = (year ? "a year, for one site" : "a month, for one site") + (plan.price ? " + VAT" : "");
       for (const card of document.querySelectorAll<HTMLElement>("[data-plan-card]"))
         card.classList.toggle("is-picked", card.dataset.planCard === plan.name);
       one("[data-why]").textContent = huge && plan.price ? "Past a million visits, write to us: we will look at the site together." : plan.why;

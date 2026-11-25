@@ -26,7 +26,7 @@ export const questions: { key: string; title: string; items: Question[] }[] = [
     key: "price",
     title: "Price",
     items: [
-      { id: "cost", q: "What does it cost?", a: "Free, or €9, €19 and €49 per site per month. Pay yearly and you pay ten months. Prices are final: no VAT is added.", k: "pricing plans how much vat" },
+      { id: "cost", q: "What does it cost?", a: "Free, or €9, €19 and €49 per site per month, plus VAT. Pay yearly and you pay ten months. At checkout, Stripe adds the VAT of your country (21% in Romania) and shows the total before you pay; Stripe sells the plan on our behalf and emails you the invoice.", k: "pricing plans how much vat" },
       { id: "over", q: "What if my site gets popular?", a: "You are never charged more without asking. A paid site over its plan for two months in a row gets one email that suggests the next plan. Only at ten times the plan's traffic, or past its processing limit, is it paused, and only 48 hours after a warning.", k: "traffic limit overage bandwidth extra charge" },
       { id: "seats", q: "Do I pay for team members or editors?", a: "No. Members, guests and the people who edit the site are not counted.", k: "users team members price" },
       { id: "cancel", q: "Can I cancel?", a: "Any time, from the Plan tab. The plan runs to the end of the period you paid for, then the site moves to Free. You can undo it until then.", k: "stop subscription unsubscribe" },
