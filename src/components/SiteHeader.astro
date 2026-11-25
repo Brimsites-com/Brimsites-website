@@ -88,6 +88,7 @@ const here = Astro.url.pathname;
   .nav__links a {
     display: block;
     padding: 0.45rem 0.8rem;
+    white-space: nowrap;
     font-size: 0.925rem;
     font-weight: 500;
     color: var(--ink-2);
@@ -110,6 +111,7 @@ const here = Astro.url.pathname;
   }
 
   .nav :global(.nav__signin) {
+    white-space: nowrap;
     font-size: 0.925rem;
     font-weight: 500;
     color: var(--ink-2);
@@ -121,6 +123,7 @@ const here = Astro.url.pathname;
   }
 
   .nav :global(.nav__cta) {
+    white-space: nowrap;
     min-height: 2.5rem;
     padding: 0 1.1rem;
     font-size: 0.875rem;
@@ -130,7 +133,8 @@ const here = Astro.url.pathname;
     display: none;
   }
 
-  @media (max-width: 1000px) {
+  /* Seven links and three actions need about 1150px on one line: below that, the menu button. */
+  @media (max-width: 1180px) {
     .nav__burger {
       display: grid;
       gap: 6px;

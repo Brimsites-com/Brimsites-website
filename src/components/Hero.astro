@@ -370,9 +370,24 @@ const uid = "tower";
       padding-block: 2rem 0;
     }
 
+    /* The tower is under the words here: room above it, so the loose square never touches the buttons. */
     .tower {
       width: min(100%, 30rem);
-      margin: 1.75rem auto 3rem;
+      margin: 3.5rem auto 3rem;
+    }
+  }
+
+  /* Under the words, a drop from high up would cross them: the square comes from just above, fading in. */
+  @media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+    .tower__next {
+      animation-name: arrive-near;
+    }
+
+    @keyframes arrive-near {
+      from {
+        translate: 0 -35%;
+        opacity: 0;
+      }
     }
   }
 </style>
