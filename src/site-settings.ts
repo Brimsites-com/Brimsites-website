@@ -1,4 +1,4 @@
-import { defineSiteSettings } from "brimjs";
+import { defineSiteSettings } from "@brimsites/brimjs";
 
 /** Facts about Brimsites that the owner changes in Site Settings, never constants in the code. */
 export const siteSettings = defineSiteSettings({
