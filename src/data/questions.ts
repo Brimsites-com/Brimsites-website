@@ -88,7 +88,7 @@ export const questions: { key: string; title: string; items: Question[] }[] = [
     key: "client",
     title: "Clients and teams",
     items: [
-      { id: "break", q: "Can my client break the site?", a: "Not the design: it lives in code. The owner, editor and writer roles decide who may publish, delete or change settings.", k: "client permissions roles" },
+      { id: "break", q: "Can my client break the site?", a: "Not the design: it lives in code. The owner and editor roles decide who may change templates, users and form emails.", k: "client permissions roles" },
       { id: "hand", q: "How do I hand a site over?", a: "Transfer it to the client's account, and stay on as a guest if you both want. No card moves with it: the client chooses a plan, or you keep paying until they do.", k: "transfer handover agency client" },
       { id: "invoice", q: "Who gets the invoice?", a: "Each team has its own invoices. Plans are per site, so every client's site can be in their team or in yours.", k: "billing team agency" },
       { id: "guest", q: "Can I give someone access to one site only?", a: "Yes, as a guest of that site. Teams have owners, members and viewers.", k: "access permissions team" },
