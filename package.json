@@ -12,7 +12,7 @@
     "brim": "brim"
   },
   "dependencies": {
-    "@brimsites/brimjs": "^1.1.0",
+    "@brimsites/brimjs": "^1.1.1",
     "astro": "^7.4.11"
   }
 }
