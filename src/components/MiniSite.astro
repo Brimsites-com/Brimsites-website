@@ -1,227 +1,407 @@
 ---
 /**
- * Twenty-six small websites, none like another, and yours (26), drawn in CSS with their own width as the measure: the same drawing is a
- * window of the tower, an opened preview or a whole wall. Decoration: the words are part of the picture.
+ * Twenty-six small websites, none like another, and yours (26). Each is a real page in miniature: a menu, a headline,
+ * a line of copy, a button and a photograph (Unsplash, in public/images/sites). It is laid out with its own width as
+ * the measure, so the same page is a window of the tower, an opened preview or a whole wall. Decoration: the words
+ * are part of the picture.
  */
 interface Props {
   look: number;
 }
 const { look } = Astro.props;
+
+type Layout = "cover" | "split" | "stack" | "paper" | "shop";
+interface Site {
+  name: string;
+  layout: Layout;
+  img: string;
+  title: string;
+  kicker?: string;
+  lede: string;
+  cta: string;
+  nav: [string, string, string];
+  bg: string;
+  fg: string;
+  ac: string;
+  acFg: string;
+  serif?: boolean;
+  italic?: boolean;
+  light?: boolean;
+  prices?: [string, string, string];
+  pos?: string;
+}
+
+const sites: Site[] = [
+  { name: "Sirena Records", layout: "split", img: "records", title: "Loud on purpose", lede: "New pressings every Friday. Listen before you buy.", cta: "Shop vinyl", nav: ["New", "Artists", "Shop"], bg: "#ff6fb0", fg: "#14113d", ac: "#14113d", acFg: "#d6ff3f" },
+  { name: "Galeria Forma", layout: "stack", img: "shapes", title: "Shapes that argue", kicker: "Summer exhibition", lede: "Twelve sculptors, one garden. Tuesday to Sunday, 10–18.", cta: "Plan a visit", nav: ["Now on", "Visit", "Shop"], bg: "#f6cfd6", fg: "#161616", ac: "#e5402a", acFg: "#fff", pos: "50% 45%" },
+  { name: "Alba Lodge", layout: "cover", img: "clouds", title: "Sleep above the clouds", kicker: "1,840 m · Open all year", lede: "Twelve rooms, one fire, the whole valley below.", cta: "Book a room", nav: ["Rooms", "Dining", "Getting here"], bg: "#0f3a30", fg: "#fff6e6", ac: "#ffeec7", acFg: "#0f3a30", serif: true, italic: true },
+  { name: "The Northern Letter", layout: "paper", img: "harbour", title: "Why the sea forgot our harbour", kicker: "Essay · 12 min read", lede: "For two hundred years the boats came home here. Then, one winter, the fish moved north and the town had to learn what it was without them.", cta: "Subscribe", nav: ["Essays", "Letters", "Archive"], bg: "#fff", fg: "#161616", ac: "#161616", acFg: "#fff", serif: true },
+  { name: "Norrvik", layout: "split", img: "architects", title: "Norrvik", kicker: "Architects", lede: "Houses, schools and quiet public places since 1998.", cta: "See projects", nav: ["Projects", "Studio", "Contact"], bg: "#e3e6e7", fg: "#111", ac: "#111", acFg: "#fff", light: true },
+  { name: "Lumen", layout: "split", img: "coffee", title: "Lumen Coffee", lede: "Roasted on Mondays, poured all week. Three cafés in the old town.", cta: "Order ahead", nav: ["Menu", "Beans", "Find us"], bg: "#1f8f8a", fg: "#fff", ac: "#fff", acFg: "#1f8f8a" },
+  { name: "Ferries", layout: "stack", img: "ferries", title: "Ferries", kicker: "Island crossings", lede: "Every hour from 6:00. Cars, bikes and dogs welcome.", cta: "Book a seat", nav: ["Timetable", "Fares", "Help"], bg: "#14235c", fg: "#fff", ac: "#ffd84d", acFg: "#14235c", pos: "50% 40%" },
+  { name: "Bright Dental", layout: "split", img: "dentist", title: "Good teeth, good mornings", lede: "Family dentistry, open from 7:30 so you are at work by nine.", cta: "Book a visit", nav: ["Care", "Team", "Prices"], bg: "#d8f1e6", fg: "#0a4a3a", ac: "#ff7d6b", acFg: "#fff" },
+  { name: "Two wheels", layout: "shop", img: "bikes", title: "Two wheels", lede: "City, gravel and kids' bikes, serviced in our workshop.", cta: "Shop", nav: ["Bikes", "Repairs", "Rentals"], bg: "#d6ff3f", fg: "#141416", ac: "#141416", acFg: "#d6ff3f", prices: ["€640", "€1,180", "€390"] },
+  { name: "Marea", layout: "shop", img: "clay", title: "Marea clay", lede: "Hand-thrown vases and bowls, made in small batches.", cta: "Cart (0)", nav: ["Vases", "Bowls", "Studio"], bg: "#3457e8", fg: "#fff", ac: "#f3e4cf", acFg: "#1c348f", prices: ["€38", "€54", "€26"] },
+  { name: "Corner Books", layout: "cover", img: "books", title: "Corner Books", kicker: "Since 1962", lede: "New, used and signed. Open every day till nine.", cta: "Browse", nav: ["New in", "Events", "Visit"], bg: "#2b1a10", fg: "#fff", ac: "#d9a441", acFg: "#2b1a10", serif: true },
+  { name: "Breathe", layout: "cover", img: "yoga", title: "Breathe", kicker: "Yoga, mornings", lede: "Classes at sunrise, on the terrace and online.", cta: "Join a class", nav: ["Classes", "Teachers", "Pricing"], bg: "#5a1f2e", fg: "#fff", ac: "#ffc7a8", acFg: "#5a1f2e", serif: true, light: true },
+  { name: "Hale & Oak", layout: "split", img: "lawyers", title: "Hale & Oak", kicker: "Lawyers", lede: "Clear advice for families and small firms. First meeting free.", cta: "Talk to us", nav: ["Practice", "People", "Contact"], bg: "#12382f", fg: "#e9dcc0", ac: "#e9dcc0", acFg: "#12382f", serif: true },
+  { name: "Forno", layout: "cover", img: "pizza", title: "Forno", kicker: "Wood-fired since 1987", lede: "Tables from 18:00. Takeaway until late.", cta: "Reserve", nav: ["Menu", "Wine", "Find us"], bg: "#c9281c", fg: "#fff5df", ac: "#c9281c", acFg: "#fff" },
+  { name: "Swell", layout: "split", img: "surf", title: "Swell", lede: "Surf lessons for every level, every month of the year.", cta: "Book a lesson", nav: ["Lessons", "Camps", "Rentals"], bg: "#ffe8b0", fg: "#0b3d6b", ac: "#0b3d6b", acFg: "#ffe8b0", italic: true },
+  { name: "Knight & Pawn", layout: "stack", img: "chess", title: "Chess club", kicker: "Tuesdays & Thursdays, 19:00", lede: "Beginners welcome. Boards, clocks and tea provided.", cta: "Join", nav: ["Club nights", "Leagues", "Learn"], bg: "#f4f1ea", fg: "#1c1c1c", ac: "#1c1c1c", acFg: "#f4f1ea" },
+  { name: "Petal", layout: "shop", img: "florist", title: "Petal", lede: "Seasonal bouquets, delivered the same day across town.", cta: "Order", nav: ["Bouquets", "Weddings", "Plants"], bg: "#1f1440", fg: "#ffd9ec", ac: "#ff5fa2", acFg: "#fff", prices: ["€32", "€45", "€28"] },
+  { name: "Night radio", layout: "cover", img: "radio", title: "Night radio", kicker: "● Live now", lede: "Slow music and long talks, 22:00 to dawn.", cta: "Listen", nav: ["Schedule", "Shows", "Archive"], bg: "#0e0e12", fg: "#fff", ac: "#7dffb2", acFg: "#0e0e12" },
+  { name: "Observatory", layout: "cover", img: "observatory", title: "Observatory", kicker: "Open nights", lede: "Look through the big telescope every clear Friday.", cta: "Book a night", nav: ["Visit", "Sky tonight", "Schools"], bg: "#070b2b", fg: "#fff", ac: "#ffb35c", acFg: "#070b2b" },
+  { name: "Tailor & Blade", layout: "split", img: "barber", title: "A good cut", lede: "Walk in or book ahead. Hot towel shave included.", cta: "Book", nav: ["Services", "Barbers", "Hours"], bg: "#27303f", fg: "#f3ead9", ac: "#f3ead9", acFg: "#27303f", serif: true, italic: true },
+  { name: "Reel 8", layout: "stack", img: "cinema", title: "Reel 8", kicker: "Cinema · Tonight", lede: "18:30 · 20:45 · 22:50. Popcorn made fresh.", cta: "Tickets", nav: ["Showtimes", "Films", "Members"], bg: "#000", fg: "#fff", ac: "#ffe9a8", acFg: "#000" },
+  { name: "Vale 21", layout: "cover", img: "vineyard", title: "Vale 21", kicker: "Winery", lede: "Tastings on the hill, Friday to Sunday.", cta: "Book a tasting", nav: ["Wines", "Visit", "Shop"], bg: "#4a0d24", fg: "#fff", ac: "#f6efe2", acFg: "#4a0d24", serif: true },
+  { name: "Little maths", layout: "split", img: "maths", title: "Little maths", lede: "After-school maths clubs for ages 6 to 11.", cta: "Sign up", nav: ["Clubs", "Parents", "Teachers"], bg: "#ffe14d", fg: "#1533a8", ac: "#e5402a", acFg: "#fff" },
+  { name: "Run late", layout: "cover", img: "running", title: "Run late", kicker: "Every Wednesday, 21:00", lede: "5 and 10 km through the city at night. Free.", cta: "Join the run", nav: ["Routes", "Crew", "Shop"], bg: "#e8503a", fg: "#fff", ac: "#e8503a", acFg: "#fff", italic: true },
+  { name: "Nightline", layout: "cover", img: "train", title: "The night train", kicker: "Sleeper routes", lede: "Fall asleep in Vienna, wake up in Venice.", cta: "Find a seat", nav: ["Routes", "Cabins", "Deals"], bg: "#151a3d", fg: "#ffe6a3", ac: "#ffe6a3", acFg: "#151a3d", serif: true },
+  { name: "Ana Mira", layout: "split", img: "piano", title: "Piano lessons", lede: "Children and adults, at home or online. First lesson free.", cta: "Book a lesson", nav: ["Lessons", "About", "Contact"], bg: "#f7b7c5", fg: "#141416", ac: "#141416", acFg: "#fff" },
+];
+
+const site = look >= 0 && look < sites.length ? sites[look] : undefined;
+const src = site && `/images/sites/${site.img}.webp`;
+const style = site
+  ? `--bg:${site.bg};--fg:${site.fg};--ac:${site.ac};--ac-fg:${site.acFg};${site.pos ? `--pos:${site.pos};` : ""}`
+  : "";
 ---
 
-<span class={`mini mini-${look}`}>
-  {look === 0 && <><b>Loud on<br />purpose</b><i class="disc"></i><em>Sirena Records</em></>}
-  {look === 1 && <><i class="sun"></i><i class="slab"></i><i class="cube"></i><b>Shapes<br />that argue</b></>}
-  {look === 2 && <><i class="moon"></i><i class="far"></i><i class="near"></i><b>Sleep above the clouds</b></>}
-  {look === 3 && <><em>The Northern Letter</em><b>Why the sea forgot our harbour</b><i class="cols"></i></>}
-  {look === 4 && <><i class="tall"></i><i class="wide"></i><b>Norrvik</b><em>Architects</em></>}
-  {look === 5 && <><i class="cup"></i><i class="steam"></i><b>Lumen<br />Coffee</b></>}
-  {look === 6 && <><b>Ferries</b><i class="row"></i><i class="row"></i><i class="row"></i><i class="row"></i></>}
-  {look === 7 && <><i class="smile"></i><b>Good teeth,<br />good mornings</b></>}
-  {look === 8 && <><i class="wheel"></i><i class="wheel"></i><b>Two wheels</b></>}
-  {look === 9 && <><i class="vase"></i><i class="shelf"></i><b>Marea<br />clay</b></>}
-  {look === 10 && <><i class="spines"></i><b>Corner<br />Books</b></>}
-  {look === 11 && <><i class="arch"></i><b>Breathe</b><em>Yoga, mornings</em></>}
-  {look === 12 && <><i class="column"></i><b>Hale<br />& Oak</b><em>Lawyers</em></>}
-  {look === 13 && <><i class="pie"></i><b>Forno</b></>}
-  {look === 14 && <><i class="wave"></i><i class="wave"></i><i class="wave"></i><b>Swell</b></>}
-  {look === 15 && <><i class="board"></i><b>Chess club</b></>}
-  {look === 16 && <><i class="petal"></i><b>Petal</b></>}
-  {look === 17 && <><i class="bars"></i><b>Night radio</b></>}
-  {look === 18 && <><i class="orbit"></i><i class="star"></i><b>Observatory</b></>}
-  {look === 19 && <><i class="lapel"></i><b>A good<br />cut</b></>}
-  {look === 20 && <><i class="beam"></i><b>Reel 8</b><em>Cinema</em></>}
-  {look === 21 && <><i class="label"></i><b>Vale 21</b></>}
-  {look === 22 && <><i class="sum"></i><i class="sum"></i><i class="sum"></i><b>Little<br />maths</b></>}
-  {look === 23 && <><i class="lanes"></i><b>Run<br />late</b></>}
-  {look === 24 && <><i class="train"></i><b>The night train</b></>}
-  {look === 26 && <><b>Your<br />site</b><i class="dot"></i></>}
-  {look === 25 && <><i class="keys"></i><b>Piano<br />lessons</b></>}
-</span>
+{site ? (
+  <span
+    class:list={["mini", `mini--${site.layout}`, site.serif && "mini--serif", site.italic && "mini--italic", site.light && "mini--light"]}
+    style={style}
+  >
+    <i class="mini__nav">
+      <i class="mini__logo">{site.name}</i>
+      <i class="mini__links">{site.nav.map((item) => <i>{item}</i>)}</i>
+      <i class="mini__pill">{site.cta}</i>
+    </i>
+    <i class="mini__page">
+    <img class="mini__photo" src={src} alt="" loading="lazy" decoding="async" />
+    {site.layout === "cover" && <i class="mini__shade"></i>}
+    <i class="mini__copy">
+      {site.kicker && <i class="mini__kicker">{site.kicker}</i>}
+      <b>{site.title}</b>
+      <i class="mini__lede">{site.lede}</i>
+      {site.layout !== "shop" && site.layout !== "paper" && <i class="mini__btn">{site.cta}</i>}
+    </i>
+    {site.prices && (
+      <i class="mini__cards">
+        {site.prices.map((price, i) => (
+          <i class="mini__card">
+            <img src={`/images/sites/${site.img}${i ? `-${i + 1}` : ""}.webp`} alt="" loading="lazy" decoding="async" />
+            <i>{price}</i>
+          </i>
+        ))}
+      </i>
+    )}
+    </i>
+  </span>
+) : (
+  <span class="mini mini-26"><b>Your<br />site</b><i class="dot"></i></span>
+)}
 
 <style is:global>
   .mini {
+    --u: min(1cqw, 1.3cqh);
+    --nav: calc(12 * var(--u));
     position: absolute;
     inset: 0;
     display: block;
     overflow: hidden;
     container-type: size;
     isolation: isolate;
-    font: 700 10px/1 Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    font: 400 10px/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-style: normal;
     text-align: left;
     user-select: none;
   }
 
-  /* The measure: the width, unless the window is much wider than tall. */
-  .mini * {
-    --u: min(1cqw, 1.3cqh);
-    position: absolute;
+  .mini i,
+  .mini b,
+  .mini img {
     font-style: normal;
+  }
+
+  .mini > *,
+  .mini__page > * {
+    position: absolute;
+  }
+
+  /* Nav is drawn on top; the page beneath carries the layout (and, being a child, measures the window). */
+  .mini__page {
+    inset: 0;
   }
 
   .mini br {
     position: static;
   }
 
-  .mini b {
-    z-index: 1;
-    left: calc(7 * var(--u));
-    font-size: calc(13 * var(--u));
-    letter-spacing: -0.045em;
-    line-height: 0.92;
+  /* The photograph, wherever the layout puts it. */
+  .mini__photo {
+    display: block;
+    object-fit: cover;
+    object-position: var(--pos, 50% 50%);
   }
 
-  .mini em {
-    left: calc(7 * var(--u));
-    top: calc(6 * var(--u));
-    font-size: calc(5 * var(--u));
+  /* The menu bar every site has. */
+  .mini__nav {
+    z-index: 2;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--nav);
+    display: flex;
+    align-items: center;
+    gap: calc(4 * var(--u));
+    padding: 0 calc(6 * var(--u));
+    box-sizing: border-box;
+    background: var(--bg);
+    white-space: nowrap;
+  }
+
+  .mini__logo {
+    font-weight: 700;
+    font-size: calc(4.6 * var(--u));
+    letter-spacing: -0.02em;
+  }
+
+  .mini__links {
+    display: flex;
+    gap: calc(3.4 * var(--u));
+    margin-left: auto;
+    font-size: calc(3 * var(--u));
+    opacity: 0.8;
+  }
+
+  .mini__pill,
+  .mini__btn {
+    padding: calc(1.5 * var(--u)) calc(3 * var(--u));
+    border-radius: calc(10 * var(--u));
+    background: var(--ac);
+    color: var(--ac-fg);
     font-weight: 600;
+    font-size: calc(3 * var(--u));
+    line-height: 1;
+    white-space: nowrap;
   }
 
-  .mini-0 { background: #ff6fb0; color: #14113d; }
-  .mini-0 b { top: calc(16 * var(--u)); font-size: calc(17 * var(--u)); }
-  .mini-0 .disc { right: calc(-16 * var(--u)); bottom: calc(-26 * var(--u)); width: calc(60 * var(--u)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #ff6fb0 0 3%, #d6ff3f 3.3% 18%, transparent 18.4%), conic-gradient(transparent 8%, rgb(255 255 255 / 0.25) 14%, transparent 20% 56%, rgb(255 255 255 / 0.2) 63%, transparent 70%), #14113d; }
-
-  .mini-1 { background: #f6cfd6; color: #161616; }
-  .mini-1 .sun { left: calc(-10 * var(--u)); top: calc(-8 * var(--u)); width: calc(58 * var(--u)); aspect-ratio: 1; border-radius: 50%; background: #f4c531; }
-  .mini-1 .slab { right: calc(8 * var(--u)); top: 0; width: calc(30 * var(--u)); height: 62cqh; background: #e5402a; }
-  .mini-1 .cube { left: calc(38 * var(--u)); top: 34cqh; width: calc(20 * var(--u)); aspect-ratio: 1; background: #0b6b4f; }
-  .mini-1 b { bottom: calc(7 * var(--u)); }
-
-  .mini-2 { background: linear-gradient(#0f3a30, #5a9a80 80%); color: #fff6e6; }
-  .mini-2 .moon { right: calc(14 * var(--u)); top: calc(12 * var(--u)); width: calc(18 * var(--u)); aspect-ratio: 1; border-radius: 50%; background: #ffeec7; }
-  .mini-2 .far { inset: 48cqh 0 0; background: #1d5a49; clip-path: polygon(0 55%, 22% 8%, 42% 50%, 64% 0, 100% 60%, 100% 100%, 0 100%); }
-  .mini-2 .near { inset: 62cqh 0 0; background: #0a2a22; clip-path: polygon(0 40%, 30% 10%, 55% 55%, 80% 20%, 100% 50%, 100% 100%, 0 100%); }
-  .mini-2 b { top: 24cqh; width: calc(62 * var(--u)); font: italic 400 calc(13 * var(--u))/1 Georgia, serif; letter-spacing: -0.03em; }
-
-  .mini-3 { background: #fff; color: #161616; }
-  .mini-3 em { font: 600 calc(5.4 * var(--u)) Georgia, serif; }
-  .mini-3 b { top: calc(17 * var(--u)); right: calc(6 * var(--u)); font: 400 calc(13.5 * var(--u))/0.98 Georgia, serif; letter-spacing: -0.03em; }
-  .mini-3 .cols { inset: auto calc(7 * var(--u)) calc(7 * var(--u)); height: 24cqh; background: repeating-linear-gradient(#bdbdc4 0 calc(1.6 * var(--u)), transparent calc(1.6 * var(--u)) calc(4.4 * var(--u))); mask: linear-gradient(90deg, #000 46%, transparent 46% 54%, #000 54%); }
-
-  .mini-4 { background: #cfd4d6; color: #111; }
-  .mini-4 .tall { right: 0; top: 0; width: calc(34 * var(--u)); height: 100cqh; background: repeating-linear-gradient(90deg, #262a2c 0 calc(3 * var(--u)), #3d4447 calc(3 * var(--u)) calc(6 * var(--u))); }
-  .mini-4 .wide { left: 0; bottom: 0; width: calc(66 * var(--u)); height: 38cqh; background: repeating-linear-gradient(#8e979b 0 calc(4 * var(--u)), #a7b0b3 calc(4 * var(--u)) calc(8 * var(--u))); }
-  .mini-4 b { top: calc(15 * var(--u)); font-weight: 400; font-size: calc(16 * var(--u)); }
-  .mini-4 em { top: calc(34 * var(--u)); font-weight: 400; font-size: calc(6 * var(--u)); }
-
-  .mini-5 { background: #1f8f8a; color: #fff; }
-  .mini-5 .cup { left: calc(22 * var(--u)); bottom: calc(-8 * var(--u)); width: calc(70 * var(--u)); height: calc(46 * var(--u)); border-radius: 0 0 calc(35 * var(--u)) calc(35 * var(--u)); background: #fff; }
-  .mini-5 .steam { left: calc(66 * var(--u)); bottom: calc(44 * var(--u)); width: calc(16 * var(--u)); height: 22cqh; background: repeating-linear-gradient(90deg, #fff 0 calc(3 * var(--u)), transparent calc(3 * var(--u)) calc(6.4 * var(--u))); }
-  .mini-5 b { top: calc(8 * var(--u)); }
-
-  .mini-6 { background: #14235c; color: #ffd84d; }
-  .mini-6 b { top: calc(9 * var(--u)); font-size: calc(17 * var(--u)); }
-  .mini-6 .row { left: calc(7 * var(--u)); right: calc(7 * var(--u)); height: 6cqh; background: linear-gradient(90deg, #ffd84d 0 22%, transparent 22% 30%, #5c6db4 30% 78%, transparent 78% 86%, #fff 86%); }
-  .mini-6 .row:nth-of-type(1) { top: 46cqh; }
-  .mini-6 .row:nth-of-type(2) { top: 58cqh; }
-  .mini-6 .row:nth-of-type(3) { top: 70cqh; }
-  .mini-6 .row:nth-of-type(4) { top: 82cqh; }
-
-  .mini-7 { background: #d8f1e6; color: #0a4a3a; }
-  .mini-7 .smile { left: calc(16 * var(--u)); bottom: calc(10 * var(--u)); width: calc(68 * var(--u)); height: calc(34 * var(--u)); border-radius: 0 0 calc(34 * var(--u)) calc(34 * var(--u)); background: linear-gradient(#fff 30%, #ff7d6b 30%); }
-  .mini-7 b { top: calc(9 * var(--u)); font-size: calc(11.5 * var(--u)); }
-
-  .mini-8 { background: #d6ff3f; color: #141416; }
-  .mini-8 .wheel { bottom: calc(9 * var(--u)); width: calc(40 * var(--u)); aspect-ratio: 1; border: calc(5 * var(--u)) solid #141416; border-radius: 50%; }
-  .mini-8 .wheel:nth-of-type(1) { left: calc(7 * var(--u)); }
-  .mini-8 .wheel:nth-of-type(2) { right: calc(7 * var(--u)); border-color: #7a3cff; }
-  .mini-8 b { top: calc(9 * var(--u)); font-size: calc(14 * var(--u)); }
-
-  .mini-9 { background: #3457e8; color: #fff; }
-  .mini-9 .vase { right: calc(12 * var(--u)); bottom: 16cqh; width: calc(30 * var(--u)); height: 60cqh; border-radius: 40% 40% 46% 46% / 14% 14% 60% 60%; background: linear-gradient(90deg, #f3e4cf 60%, #dcc7a8 60%); }
-  .mini-9 .shelf { inset: 84cqh 0 0; background: #1c348f; }
-  .mini-9 b { top: calc(10 * var(--u)); font-size: calc(14 * var(--u)); }
-
-  .mini-26 { background: #ff923a; color: #141416; }
-  .mini-26 b { top: calc(10 * var(--u)); left: calc(10 * var(--u)); font: 500 calc(24 * var(--u)) / 0.94 var(--display); }
-  .mini-26 .dot { right: calc(10 * var(--u)); bottom: calc(10 * var(--u)); width: calc(14 * var(--u)); aspect-ratio: 1; background: #141416; }
-
-  .mini-10 { background: #f2e3c6; color: #2b1a10; }
-  .mini-10 .spines { inset: 46cqh 0 0; background: repeating-linear-gradient(90deg, #8c2f1f 0 calc(9 * var(--u)), #2b4a3f calc(9 * var(--u)) calc(15 * var(--u)), #d9a441 calc(15 * var(--u)) calc(26 * var(--u)), #24324f calc(26 * var(--u)) calc(33 * var(--u)), #b5543a calc(33 * var(--u)) calc(40 * var(--u))); }
-  .mini-10 b { top: calc(8 * var(--u)); font: 400 calc(15 * var(--u))/0.95 Georgia, serif; }
-
-  .mini-11 { background: #ffc7a8; color: #5a1f2e; }
-  .mini-11 .arch { left: calc(14 * var(--u)); right: calc(14 * var(--u)); bottom: 0; height: 58cqh; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: radial-gradient(circle at 50% 100%, #5a1f2e 0 26%, #e8745a 26.5% 44%, #ffe3cf 44.5% 62%, #d4506a 62.5%); }
-  .mini-11 b { top: calc(14 * var(--u)); font: 300 calc(15 * var(--u))/1 Georgia, serif; }
-
-  .mini-12 { background: #12382f; color: #e9dcc0; }
-  .mini-12 .column { right: calc(9 * var(--u)); bottom: 0; width: calc(24 * var(--u)); height: 72cqh; background: repeating-linear-gradient(90deg, #e9dcc0 0 calc(3 * var(--u)), #b9aa88 calc(3 * var(--u)) calc(4.6 * var(--u))); border-top: calc(5 * var(--u)) solid #e9dcc0; }
-  .mini-12 b { top: calc(15 * var(--u)); font: 400 calc(15 * var(--u))/0.98 Georgia, serif; }
-
-  .mini-13 { background: #c9281c; color: #fff5df; }
-  .mini-13 .pie { right: calc(-12 * var(--u)); bottom: calc(-14 * var(--u)); width: calc(78 * var(--u)); aspect-ratio: 1; border: calc(6 * var(--u)) solid #e8b45c; border-radius: 50%; background: radial-gradient(circle at 34% 34%, #8f1a12 0 8%, transparent 8.5%), radial-gradient(circle at 66% 38%, #8f1a12 0 8%, transparent 8.5%), radial-gradient(circle at 46% 64%, #8f1a12 0 8%, transparent 8.5%), radial-gradient(circle at 24% 58%, #3f7d3a 0 4%, transparent 4.5%), #f7d774; }
-  .mini-13 b { top: calc(8 * var(--u)); font-size: calc(19 * var(--u)); }
-
-  .mini-14 { background: #ffe8b0; color: #0b3d6b; }
-  .mini-14 .wave { left: calc(-10 * var(--u)); right: calc(-10 * var(--u)); height: 60cqh; border-radius: 50% 50% 0 0 / 22% 22% 0 0; }
-  .mini-14 .wave:nth-of-type(1) { top: 42cqh; background: #79c7d9; rotate: -4deg; }
-  .mini-14 .wave:nth-of-type(2) { top: 58cqh; background: #2b87b8; rotate: 5deg; }
-  .mini-14 .wave:nth-of-type(3) { top: 76cqh; background: #0b3d6b; rotate: -3deg; }
-  .mini-14 b { top: calc(9 * var(--u)); font-size: calc(20 * var(--u)); font-style: italic; }
-
-  .mini-15 { background: #f4f1ea; color: #1c1c1c; }
-  .mini-15 .board { right: 0; bottom: 0; width: calc(64 * var(--u)); height: calc(64 * var(--u)); background: conic-gradient(#1c1c1c 25%, #f4f1ea 0 50%, #1c1c1c 0 75%, #f4f1ea 0) 0 0 / calc(32 * var(--u)) calc(32 * var(--u)); }
-  .mini-15 b { top: calc(8 * var(--u)); right: calc(24 * var(--u)); }
-
-  .mini-16 { background: #1f1440; color: #ffd9ec; }
-  .mini-16 .petal { left: calc(22 * var(--u)); top: 26cqh; width: calc(66 * var(--u)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #ffd43b 0 16%, transparent 16.5%), repeating-conic-gradient(#ff5fa2 0 26deg, #1f1440 26deg 36deg); }
-  .mini-16 b { top: calc(7 * var(--u)); font-size: calc(17 * var(--u)); }
-
-  .mini-17 { background: #0e0e12; color: #7dffb2; }
-  .mini-17 .bars { left: calc(7 * var(--u)); right: calc(7 * var(--u)); bottom: 12cqh; height: 42cqh; background: repeating-linear-gradient(90deg, #7dffb2 0 calc(3.4 * var(--u)), transparent calc(3.4 * var(--u)) calc(6.8 * var(--u))); mask: linear-gradient(90deg, transparent, #000 18%, transparent 32%, #000 55%, #000 62%, transparent 78%, #000 92%); clip-path: polygon(0 60%, 12% 20%, 24% 70%, 40% 0, 55% 45%, 68% 10%, 84% 65%, 100% 30%, 100% 100%, 0 100%); }
-  .mini-17 b { top: calc(9 * var(--u)); right: calc(20 * var(--u)); font-size: calc(14 * var(--u)); }
-
-  .mini-18 { background: radial-gradient(circle at 20% 70%, #fff 0 1%, transparent 1.4%), radial-gradient(circle at 80% 22%, #fff 0 1%, transparent 1.4%), radial-gradient(circle at 62% 84%, #fff 0 0.8%, transparent 1.2%), #070b2b; color: #cfe0ff; }
-  .mini-18 .orbit { left: calc(24 * var(--u)); top: 34cqh; width: calc(52 * var(--u)); aspect-ratio: 1; border: calc(1.6 * var(--u)) solid #5d7bff; border-radius: 50%; background: radial-gradient(circle, #ffb35c 0 26%, transparent 26.5%); }
-  .mini-18 .star { left: calc(66 * var(--u)); top: 40cqh; width: calc(8 * var(--u)); aspect-ratio: 1; border-radius: 50%; background: #fff; }
-  .mini-18 b { top: calc(9 * var(--u)); font-size: calc(12 * var(--u)); }
-
-  .mini-19 { background: repeating-linear-gradient(90deg, #27303f 0 4.2%, #3b4759 4.2% 5%); color: #f3ead9; }
-  .mini-19 .lapel { right: 0; top: 0; width: calc(56 * var(--u)); height: 100cqh; background: #f3ead9; clip-path: polygon(50% 0, 100% 0, 78% 78%); }
-  .mini-19 b { bottom: calc(8 * var(--u)); font: italic 400 calc(16 * var(--u))/0.95 Georgia, serif; }
-
-  .mini-20 { background: #000; color: #fff; }
-  .mini-20 .beam { left: 0; right: 0; top: 30cqh; bottom: 0; background: linear-gradient(#ffe9a8, #8f7a3a); clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 42%); opacity: 0.9; }
-  .mini-20 b { bottom: calc(8 * var(--u)); left: auto; right: calc(8 * var(--u)); color: #000; font-size: calc(17 * var(--u)); }
-
-  .mini-21 { background: #4a0d24; color: #4a0d24; }
-  .mini-21 .label { left: calc(16 * var(--u)); right: calc(16 * var(--u)); top: 16cqh; bottom: 12cqh; background: linear-gradient(#f6efe2 64%, #c79a3b 64% 69%, #f6efe2 69%); }
-  .mini-21 b { top: 28cqh; left: calc(24 * var(--u)); font: 400 calc(15 * var(--u))/1 Georgia, serif; }
-
-  .mini-22 { background: #ffe14d; color: #1533a8; }
-  .mini-22 .sum { bottom: calc(10 * var(--u)); width: calc(24 * var(--u)); aspect-ratio: 1; }
-  .mini-22 .sum:nth-of-type(1) { left: calc(8 * var(--u)); background: #e5402a; }
-  .mini-22 .sum:nth-of-type(2) { left: calc(38 * var(--u)); border-radius: 50%; background: #1533a8; }
-  .mini-22 .sum:nth-of-type(3) { left: calc(68 * var(--u)); background: #1e9e62; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-  .mini-22 b { top: calc(8 * var(--u)); font-size: calc(16 * var(--u)); }
-
-  .mini-23 { background: #e8503a; color: #fff; }
-  .mini-23 .lanes { inset: 0; background: repeating-linear-gradient(115deg, transparent 0 calc(12 * var(--u)), #fff calc(12 * var(--u)) calc(13.4 * var(--u))); clip-path: polygon(30% 100%, 100% 0, 100% 100%); }
-  .mini-23 b { top: calc(8 * var(--u)); font-size: calc(22 * var(--u)); font-style: italic; }
-
-  .mini-24 { background: linear-gradient(#151a3d, #3a2f63 70%); color: #ffe6a3; }
-  .mini-24 .train { left: calc(-2 * var(--u)); right: calc(-2 * var(--u)); bottom: 14cqh; height: 26cqh; background: repeating-linear-gradient(90deg, #ffe6a3 0 calc(10 * var(--u)), transparent calc(10 * var(--u)) calc(15 * var(--u))) calc(5 * var(--u)) 50% / 100% 46% no-repeat, #7a1f2b; }
-  .mini-24 b { top: calc(9 * var(--u)); width: calc(70 * var(--u)); font: 400 calc(13.5 * var(--u))/1 Georgia, serif; }
-
-  .mini-25 { background: #f7b7c5; color: #141416; }
-  .mini-25 .keys { left: 0; right: 0; bottom: 0; height: 46cqh; background: repeating-linear-gradient(90deg, transparent 0 calc(8.4 * var(--u)), #141416 calc(8.4 * var(--u)) calc(14.4 * var(--u)), transparent calc(14.4 * var(--u)) calc(22 * var(--u))) 0 0 / 100% 60% no-repeat, repeating-linear-gradient(90deg, #fff 0 calc(10.4 * var(--u)), #141416 calc(10.4 * var(--u)) calc(11 * var(--u))); }
-  .mini-25 b { top: calc(8 * var(--u)); font-size: calc(14 * var(--u)); }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .mini-0 .disc { animation: mini-spin 5s linear infinite; }
-    .mini-1 .cube { animation: mini-tilt 6s ease-in-out infinite alternate; }
-    .mini-16 .petal { animation: mini-spin 14s linear infinite; }
-    .mini-18 .star { animation: mini-spin 8s linear infinite; transform-origin: calc(-12 * var(--u)) calc(18 * var(--u)); }
-    .mini-5 .steam { animation: mini-run 2.4s linear infinite; }
-
-    @keyframes mini-spin { to { rotate: 360deg; } }
-    @keyframes mini-tilt { from { rotate: -8deg; } to { rotate: 22deg; } }
-    @keyframes mini-run { to { background-position-x: calc(6.4 * var(--u)); } }
+  .mini__copy {
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(2.4 * var(--u));
   }
 
-  .is-off .mini * {
-    animation-play-state: paused;
+  .mini__kicker {
+    font-weight: 600;
+    font-size: calc(3 * var(--u));
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .mini b {
+    font-weight: 700;
+    font-size: calc(11 * var(--u));
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .mini__lede {
+    max-width: calc(52 * var(--u));
+    font-size: calc(3.4 * var(--u));
+    line-height: 1.35;
+    opacity: 0.85;
+  }
+
+  .mini__btn {
+    margin-top: calc(1 * var(--u));
+    font-size: calc(3.4 * var(--u));
+    padding: calc(2 * var(--u)) calc(4 * var(--u));
+  }
+
+  .mini--serif b,
+  .mini--serif .mini__logo {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .mini--italic b {
+    font-style: italic;
+  }
+
+  .mini--light b {
+    font-weight: 300;
+  }
+
+  /* Cover: the photo fills the page, the menu floats on it. */
+  .mini--cover .mini__photo {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mini--cover .mini__shade {
+    inset: 0;
+    background: linear-gradient(rgb(0 0 0 / 0.45), transparent 30%, transparent 40%, rgb(0 0 0 / 0.7));
+  }
+
+  .mini--cover .mini__nav {
+    background: none;
+    color: #fff;
+  }
+
+  .mini--cover .mini__copy {
+    left: calc(6 * var(--u));
+    right: calc(6 * var(--u));
+    bottom: calc(6 * var(--u));
+    color: #fff;
+  }
+
+  .mini--cover b {
+    font-size: calc(13 * var(--u));
+  }
+
+  /* Split: words on the left, the photo on the right. */
+  .mini--split .mini__photo {
+    left: 52%;
+    right: 0;
+    top: var(--nav);
+    bottom: 0;
+    width: 48%;
+    height: calc(100% - var(--nav));
+  }
+
+  .mini--split .mini__copy {
+    left: calc(6 * var(--u));
+    width: calc(52% - 10 * var(--u));
+    top: calc(var(--nav) + 8 * var(--u));
+  }
+
+  .mini--split b {
+    font-size: calc(9.5 * var(--u));
+  }
+
+  .mini--split .mini__lede {
+    font-size: calc(3 * var(--u));
+  }
+
+  /* Stack, paper and shop run top to bottom like a page: words first, then the pictures take what is left. */
+  .mini--stack .mini__page,
+  .mini--paper .mini__page,
+  .mini--shop .mini__page {
+    display: flex;
+    flex-direction: column;
+    gap: calc(4 * var(--u));
+    padding: calc(var(--nav) + 4 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u));
+    box-sizing: border-box;
+  }
+
+  .mini--stack .mini__page > .mini__copy,
+  .mini--paper .mini__page > .mini__copy,
+  .mini--shop .mini__page > .mini__copy,
+  .mini--stack .mini__page > .mini__photo,
+  .mini--paper .mini__page > .mini__photo,
+  .mini--shop .mini__page > .mini__cards {
+    position: static;
+  }
+
+  .mini--stack .mini__page > .mini__copy,
+  .mini--paper .mini__page > .mini__copy,
+  .mini--shop .mini__page > .mini__copy {
+    flex-shrink: 0;
+  }
+
+  .mini--stack .mini__photo,
+  .mini--paper .mini__photo {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    order: 1;
+  }
+
+  .mini--stack .mini__photo {
+    border-radius: calc(2 * var(--u));
+  }
+
+  /* Paper: a magazine page, with a ruled masthead. */
+  .mini--paper .mini__nav {
+    border-bottom: calc(0.5 * var(--u)) solid currentColor;
+  }
+
+  .mini--paper .mini__logo {
+    font-size: calc(5.4 * var(--u));
+  }
+
+  .mini--paper b {
+    font-size: calc(9.5 * var(--u));
+  }
+
+  .mini--paper .mini__lede {
+    max-width: none;
+    column-count: 2;
+    column-gap: calc(4 * var(--u));
+    font-family: Georgia, serif;
+    font-size: calc(2.8 * var(--u));
+  }
+
+  /* Shop: a headline and three products. */
+  .mini--shop .mini__photo {
+    display: none;
+  }
+
+  .mini__cards {
+    flex: 1;
+    min-height: 0;
+    order: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(3 * var(--u));
+  }
+
+  .mini__card {
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.4 * var(--u));
+    min-width: 0;
+    min-height: 0;
+    font-weight: 600;
+    font-size: calc(3 * var(--u));
+  }
+
+  .mini__card img {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    object-fit: cover;
+    border-radius: calc(1.5 * var(--u));
+  }
+
+  /* The window still free: yours. */
+  .mini-26 {
+    background: #ff923a;
+    color: #141416;
+  }
+
+  .mini-26 b {
+    top: calc(10 * var(--u));
+    left: calc(10 * var(--u));
+    font: 500 calc(24 * var(--u)) / 0.94 var(--display);
+    letter-spacing: -0.045em;
+  }
+
+  .mini-26 .dot {
+    right: calc(10 * var(--u));
+    bottom: calc(10 * var(--u));
+    width: calc(14 * var(--u));
+    aspect-ratio: 1;
+    background: #141416;
   }
 </style>
