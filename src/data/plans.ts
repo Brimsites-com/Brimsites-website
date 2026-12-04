@@ -29,7 +29,7 @@ export const plans: Plan[] = [
       "Visitors see a preview only while it is awake",
       "A brimsites.com address",
       "200 MB of video",
-      "One free site per account",
+      "As many free sites as you like",
       "2 GB of disk",
     ],
     cta: "Start for free",

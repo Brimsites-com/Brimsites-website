@@ -17,7 +17,7 @@ export const questions: { key: string; title: string; items: Question[] }[] = [
     items: [
       { id: "what", q: "What can I host here?", a: "Sites made with Brim.js. Start one with npm create @brimsites/brim, or add Brim.js to an Astro site you have with npx @brimsites/brimjs init. Other kinds of projects are refused at upload.", k: "nextjs react static php" },
       { id: "wordpress", q: "Can I move my WordPress site?", a: "Not with one click. A WordPress site has to be rebuilt in Brim.js first; there is no importer. An Astro site moves over much more easily: brim init leaves its look as it is.", k: "migrate import migration move" },
-      { id: "free", q: "Is the free plan really free?", a: "Yes: one Free site per account, no card, with no end date. It is for building: it stops 20 minutes after the last edit, and wakes when you come back to it. Its limits are 5 GB of traffic and 50 running hours a month.", k: "trial plan sleep" },
+      { id: "free", q: "Is the free plan really free?", a: "Yes: as many Free sites as you like, no card, with no end date. Each one is for building: it stops 20 minutes after the last edit, and wakes when you come back to it. Its limits are 5 GB of traffic and 50 running hours a month.", k: "trial plan sleep" },
       { id: "asleep", q: "What do visitors see while a Free site sleeps?", a: "The pages the CDN still has, or a page that says the site is asleep. Paid sites never sleep.", k: "sleep free cold start" },
       { id: "long", q: "How long does it take to go online?", a: "As long as your build. After you connect a repository or drop a folder, the site is on a brimsites.com address when the build is done and its server answers.", k: "time build deploy fast" },
     ],
